@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -52,10 +55,17 @@ const SOCIALS = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // /trailers va uning ichki sahifalarida (masalan /trailers/123) footerni yashirish
+  if (pathname?.startsWith("/trailers")) {
+    return null;
+  }
+
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-8 border-t border-white/10 bg-[#0a0c0f]/90 backdrop-blur-md text-white">
+    <footer className="md:mt-8 pb-20 md:pb-0 border-t border-white/10 bg-[#0a0c0f]/90 backdrop-blur-md text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-8 pb-7 sm:pb-8 border-b border-white/10">
           {/* Brand */}

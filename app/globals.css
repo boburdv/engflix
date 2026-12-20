@@ -74,3 +74,11 @@ body {
 .btn:active {
   transform: translateY(1px) scale(0.98);
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

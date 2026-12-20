@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import BottomNav from "./components/BottomNav";
 import Snowfall from "./components/Snowfall";
 
 const SITE_URL = "https://engflix.uz";
@@ -73,7 +74,8 @@ export default function RootLayout({ children }) {
         />
         <Snowfall />
         <Header />
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 pb-16 md:pb-0">{children}</div>
+        <BottomNav />
         <Footer />
       </body>
     </html>
