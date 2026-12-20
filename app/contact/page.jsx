@@ -1,0 +1,174 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+const INITIAL_FORM = {
+  name: "",
+  contact: "",
+  message: "",
+};
+
+export default function ContactPage() {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [errorMsg, setErrorMsg] = useState("");
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!form.name.trim() || !form.contact.trim() || !form.message.trim()) {
+      setStatus("error");
+      setErrorMsg("Please fill in your name, Telegram/email, and message.");
+      return;
+    }
+
+    setStatus("loading");
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "contact",
+          ...form,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to send message.");
+      }
+
+      setStatus("success");
+      setForm(INITIAL_FORM);
+    } catch (err) {
+      setStatus("error");
+      setErrorMsg(err.message || "Could not send message. Try again.");
+    }
+  }
+
+  return (
+    <main className="min-h-[calc(100svh-80px)] bg-[#0c0e11] text-white pt-20 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6">
+      <div className="max-w-2xl mx-auto">
+        {/* Heading */}
+        <div className="mb-6 sm:mb-8 text-left">
+          <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#CCFF00]">
+            Contact Us
+          </p>
+          <h1 className="mt-1.5 sm:mt-2 text-2xl sm:text-4xl font-bold tracking-tight">
+            Get in touch
+          </h1>
+          <p className="mt-2 sm:mt-2.5 text-sm sm:text-base text-white/60 leading-relaxed">
+            Have a question, feedback, or found a broken link? Send us a message
+            and we&apos;ll reply as soon as we can.
+          </p>
+        </div>
+
+        {/* Glass Form Card */}
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl border border-white/10 bg-[#14171c]/65 backdrop-blur-xl p-4 sm:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] space-y-4 sm:space-y-5"
+        >
+          {/* Name + Contact */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="name"
+                className="block text-xs font-medium tracking-wider uppercase text-white/70 mb-2"
+              >
+                Your Name <span className="text-[#CCFF00]">*</span>
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                value={form.name}
+                onChange={handleChange}
+                placeholder="e.g. Bobur"
+                className="w-full rounded-xl bg-[#0c0e11]/80 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-[#CCFF00]/70 focus:ring-1 focus:ring-[#CCFF00]/40"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact"
+                className="block text-xs font-medium tracking-wider uppercase text-white/70 mb-2"
+              >
+                Telegram or Email <span className="text-[#CCFF00]">*</span>
+              </label>
+              <input
+                id="contact"
+                name="contact"
+                type="text"
+                required
+                value={form.contact}
+                onChange={handleChange}
+                placeholder="@username or email"
+                className="w-full rounded-xl bg-[#0c0e11]/80 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-[#CCFF00]/70 focus:ring-1 focus:ring-[#CCFF00]/40"
+              />
+            </div>
+          </div>
+
+          {/* Message */}
+          <div>
+            <label
+              htmlFor="message"
+              className="block text-xs font-medium tracking-wider uppercase text-white/70 mb-2"
+            >
+              Message <span className="text-[#CCFF00]">*</span>
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={4}
+              required
+              value={form.message}
+              onChange={handleChange}
+              placeholder="Write your message here..."
+              className="w-full rounded-xl bg-[#0c0e11]/80 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition resize-none focus:border-[#CCFF00]/70 focus:ring-1 focus:ring-[#CCFF00]/40"
+            />
+          </div>
+
+          {/* Status messages */}
+          {status === "error" && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-300">
+              {errorMsg}
+            </div>
+          )}
+
+          {status === "success" && (
+            <div className="rounded-xl border border-[#CCFF00]/35 bg-[#CCFF00]/10 px-4 py-3 text-xs sm:text-sm text-[#CCFF00]">
+              Message sent! We&apos;ll get back to you soon.
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
+            <button
+              type="submit"
+              disabled={status === "loading"}
+              className="inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white bg-[#14171c]/80 backdrop-blur-md border border-[var(--lime)]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-200 hover:bg-[var(--lime)] hover:text-black hover:border-[var(--lime)] hover:shadow-[0_0_20px_rgba(204,255,0,0.28)] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {status === "loading" ? "SENDING..." : "SEND MESSAGE"}
+            </button>
+
+            <Link
+              href="/movies"
+              className="inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white/85 bg-[#14171c]/60 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/40 hover:bg-white/10"
+            >
+              BROWSE CATALOG
+            </Link>
+          </div>
+        </form>
+      </div>
+    </main>
+  );
+}
