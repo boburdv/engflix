@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Snowfall from "./components/Snowfall";
 
 const SITE_URL = "https://engflix.uz";
 
@@ -70,6 +71,7 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
+        <Snowfall />
         <Header />
         <div className="flex-1">{children}</div>
         <Footer />
