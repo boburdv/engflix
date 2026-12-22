@@ -252,7 +252,7 @@ export default function ReelsFeed({ items = [] }) {
                 className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer"
               >
                 {paused && isActive && !isBroken && (
-                  <span className="w-16 h-16 rounded-full bg-[#07080b]/75 backdrop-blur-md border border-[var(--lime)]/60 flex items-center justify-center text-[var(--lime)] shadow-2xl">
+                  <span className="w-16 h-16 rounded-full bg-[#07080b]/80 backdrop-blur-md border border-[var(--lime)]/65 flex items-center justify-center text-[var(--lime)] shadow-2xl">
                     <svg
                       viewBox="0 0 24 24"
                       className="w-7 h-7 translate-x-[1.5px]"
@@ -273,24 +273,32 @@ export default function ReelsFeed({ items = [] }) {
                 aria-label={muted ? "Unmute" : "Mute"}
                 className={`absolute right-4 bottom-6 z-20 w-11 h-11 rounded-full backdrop-blur-md border flex items-center justify-center active:scale-95 transition-all cursor-pointer ${
                   !muted
-                    ? "bg-[#07080b]/80 border-[var(--lime)]/60 text-[var(--lime)]"
-                    : "bg-[#07080b]/75 border-white/20 text-white/80"
+                    ? "bg-[#07080b]/85 border-[var(--lime)]/65 text-[var(--lime)] shadow-[0_0_16px_rgba(204,255,0,0.2)]"
+                    : "bg-[#07080b]/75 border-white/20 text-white/80 hover:border-white/40"
                 }`}
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  className="w-5 h-5 fill-current"
+                  aria-hidden="true"
                 >
-                  <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                  <path d="M11.3 4.4a1 1 0 0 1 1.7.7v13.8a1 1 0 0 1-1.7.7L6.7 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h2.7l4.6-4.6Z" />
                   {muted ? (
-                    <path d="m22 9-6 6M16 9l6 6" />
+                    <path
+                      d="m16.2 9.2 5.6 5.6m0-5.6-5.6 5.6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
                   ) : (
-                    <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14" />
+                    <path
+                      d="M16.2 8.6a5.2 5.2 0 0 1 0 6.8m2.9-9.5a9.2 9.2 0 0 1 0 12.2"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                    />
                   )}
                 </svg>
               </button>
@@ -304,12 +312,12 @@ export default function ReelsFeed({ items = [] }) {
                     Trailer
                   </span>
                   {item.year && (
-                    <span className="text-white/75 font-medium">
+                    <span className="text-white/75 font-medium tabular-nums">
                       {item.year}
                     </span>
                   )}
                   {item.rating && (
-                    <span className="flex items-center gap-1 text-white font-medium">
+                    <span className="flex items-center gap-1 text-white font-medium tabular-nums">
                       <img src="/star.svg" width={12} alt="Rating" />
                       {item.rating}
                     </span>
@@ -330,7 +338,7 @@ export default function ReelsFeed({ items = [] }) {
                   <Link
                     href={`/watch/${item.tmdb_id}`}
                     prefetch
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#07080b]/80 backdrop-blur-md border border-[var(--lime)]/75 text-white hover:bg-[var(--lime)] hover:text-[#07080b] text-[11px] uppercase tracking-wider font-semibold active:scale-95 transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--lime)] border border-[var(--lime)] text-[#0c0e11] shadow-[0_0_20px_rgba(204,255,0,0.26)] hover:brightness-105 hover:scale-[1.02] text-[11px] uppercase tracking-wider font-semibold active:scale-95 transition-all"
                   >
                     <svg
                       viewBox="0 0 24 24"

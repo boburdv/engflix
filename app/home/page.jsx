@@ -55,9 +55,21 @@ export default function Home() {
           <Link
             href="/movies"
             prefetch
-            className="w-full max-w-[260px] sm:w-auto sm:max-w-none inline-flex items-center justify-center rounded-full px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-wider text-white bg-[#14171c]/80 backdrop-blur-md border border-[var(--lime)]/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 hover:bg-[var(--lime)] hover:text-black hover:border-[var(--lime)] hover:shadow-[0_0_22px_rgba(204,255,0,0.3)]"
+            className="group inline-flex items-center justify-center gap-2 rounded-full px-6 sm:px-7 py-2.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#0c0e11] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_22px_rgba(204,255,0,0.28)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(204,255,0,0.42)] active:scale-[0.98]"
           >
-            Explore Catalog
+            <span>Explore Catalog</span>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
           </Link>
         </div>
       </section>

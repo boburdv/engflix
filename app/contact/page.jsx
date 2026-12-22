@@ -11,7 +11,7 @@ const INITIAL_FORM = {
 
 export default function ContactPage() {
   const [form, setForm] = useState(INITIAL_FORM);
-  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [status, setStatus] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
   function handleChange(e) {
@@ -57,7 +57,6 @@ export default function ContactPage() {
   return (
     <main className="min-h-[calc(100svh-80px)] bg-[#0c0e11] text-white pt-20 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto">
-        {/* Heading */}
         <div className="mb-6 sm:mb-8 text-left">
           <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#CCFF00]">
             Contact Us
@@ -71,12 +70,10 @@ export default function ContactPage() {
           </p>
         </div>
 
-        {/* Glass Form Card */}
         <form
           onSubmit={handleSubmit}
           className="rounded-2xl border border-white/10 bg-[#14171c]/65 backdrop-blur-xl p-4 sm:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] space-y-4 sm:space-y-5"
         >
-          {/* Name + Contact */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -117,7 +114,6 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Message */}
           <div>
             <label
               htmlFor="message"
@@ -137,7 +133,6 @@ export default function ContactPage() {
             />
           </div>
 
-          {/* Status messages */}
           {status === "error" && (
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-300">
               {errorMsg}
@@ -150,19 +145,59 @@ export default function ContactPage() {
             </div>
           )}
 
-          {/* Actions */}
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
             <button
               type="submit"
               disabled={status === "loading"}
-              className="inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white bg-[#14171c]/80 backdrop-blur-md border border-[var(--lime)]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-200 hover:bg-[var(--lime)] hover:text-black hover:border-[var(--lime)] hover:shadow-[0_0_20px_rgba(204,255,0,0.28)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group inline-flex items-center justify-center gap-2 rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-semibold tracking-wide text-[#0c0e11] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_20px_rgba(204,255,0,0.24)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] hover:shadow-[0_0_28px_rgba(204,255,0,0.38)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
             >
-              {status === "loading" ? "SENDING..." : "SEND MESSAGE"}
+              {status === "loading" ? (
+                <>
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    className="w-4 h-4 animate-spin"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      stroke="currentColor"
+                      strokeOpacity="0.3"
+                      strokeWidth="2.5"
+                    />
+                    <path
+                      d="M21 12a9 9 0 0 0-9-9"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span>SENDING...</span>
+                </>
+              ) : (
+                <>
+                  <span>SEND MESSAGE</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  >
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </>
+              )}
             </button>
 
             <Link
               href="/movies"
-              className="inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white/85 bg-[#14171c]/60 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/40 hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white/85 bg-[#14171c]/65 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/45 hover:bg-white/10 active:scale-[0.98]"
             >
               BROWSE CATALOG
             </Link>

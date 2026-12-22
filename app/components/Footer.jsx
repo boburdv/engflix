@@ -57,7 +57,6 @@ const SOCIALS = [
 export default function Footer() {
   const pathname = usePathname();
 
-  // /trailers va uning ichki sahifalarida (masalan /trailers/123) footerni yashirish
   if (pathname?.startsWith("/trailers")) {
     return null;
   }
@@ -65,40 +64,58 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="md:mt-8 pb-20 md:pb-0 border-t border-white/10 bg-[#0a0c0f]/90 backdrop-blur-md text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <footer className="relative md:mt-8 pb-20 md:pb-0 border-t border-white/10 bg-gradient-to-b from-[#0a0c0f]/95 to-[#07080b] backdrop-blur-md text-white overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(760px,90%)] h-px bg-gradient-to-r from-transparent via-[var(--lime)]/55 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[420px] h-32 rounded-full bg-[var(--lime)]/[0.04] blur-3xl"
+      />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-8 pb-7 sm:pb-8 border-b border-white/10">
-          {/* Brand */}
-          <div className="max-w-sm">
+          <div>
             <Link
               href="/"
               prefetch
-              className="group inline-flex items-center gap-2.5"
+              className="group inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]/60 rounded-lg"
             >
               <img
                 src="/engflix-logo.png"
                 alt="Engflix"
-                className="h-7 sm:h-8 w-auto object-contain grayscale opacity-70 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100 group-hover:drop-shadow-[0_0_12px_rgba(204,255,0,0.28)]"
+                className="h-7 sm:h-8 w-auto object-contain grayscale opacity-75 transition-all duration-200 group-hover:grayscale-0 group-hover:opacity-100"
               />
             </Link>
-            <p className="mt-2.5 text-xs sm:text-sm text-white/60 leading-relaxed">
-              Stream curated HD movies and request your favorites.
+            <p className="mt-2.5 max-w-xs text-xs sm:text-sm text-white/60 leading-relaxed">
+              Learn English through curated movies.
             </p>
           </div>
 
-          {/* Nav + Socials */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
-            <nav className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-2.5 text-xs sm:text-sm text-white/75">
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch
-                  className="py-0.5 hover:text-[var(--lime)] transition-colors"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <nav className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-2.5 text-xs sm:text-sm">
+              {NAV_LINKS.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname?.startsWith(item.href);
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch
+                    className={`py-1 transition-colors duration-200 focus:outline-none focus-visible:text-[var(--lime)] ${
+                      isActive
+                        ? "text-[var(--lime)] font-medium"
+                        : "text-white/75 hover:text-[var(--lime)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex items-center gap-2.5">
@@ -109,7 +126,8 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.name}
-                  className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#14171c]/80 border border-white/15 text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-200 active:scale-95 hover:text-[var(--lime)] hover:border-[var(--lime)]/65 hover:shadow-[0_0_16px_rgba(204,255,0,0.22)]"
+                  title={s.name}
+                  className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#14171c]/85 border border-white/15 text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 hover:text-[#0c0e11] hover:bg-[var(--lime)] hover:border-[var(--lime)] hover:shadow-[0_0_18px_rgba(204,255,0,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]/70"
                 >
                   {s.icon}
                 </a>
@@ -118,13 +136,24 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom disclaimer */}
-        <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 text-[11px] sm:text-xs text-white/50">
+        <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] sm:text-xs text-white/50">
           <p className="max-w-2xl leading-relaxed">
             Content is shared for viewing only; all rights remain with their
             owners and materials are removed upon request.
           </p>
-          <p className="shrink-0">© {year} Engflix. All rights reserved.</p>
+
+          <div className="flex items-center gap-4 shrink-0">
+            <p>© {year} Engflix. All rights reserved.</p>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Back to top"
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 bg-[#14171c]/80 border border-white/15 text-white/70 transition-all duration-200 hover:text-[var(--lime)] hover:border-[var(--lime)]/55 active:scale-95 cursor-pointer"
+            >
+              <span>Top</span>
+              <span aria-hidden="true">↑</span>
+            </button>
+          </div>
         </div>
       </div>
     </footer>

@@ -81,24 +81,28 @@ const ITEMS = [
 export default function BottomNav() {
   const pathname = usePathname();
 
+  if (pathname?.startsWith("/trailers")) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 inset-x-0 z-50 md:hidden border-t border-white/10 bg-[#07080b]/90 backdrop-blur-md shadow-[0_-8px_30px_rgba(0,0,0,0.45)] pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 inset-x-0 z-50 md:hidden border-t border-white/10 bg-[#07080b]/92 backdrop-blur-md shadow-[0_-8px_30px_rgba(0,0,0,0.45)] pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="flex items-center justify-around h-16 px-2.5">
         {ITEMS.map((item) => {
           const isActive =
             item.href === "/"
               ? pathname === "/"
-              : pathname.startsWith(item.href);
+              : pathname?.startsWith(item.href);
 
           return (
             <li key={item.href} className="flex-1 flex justify-center">
               <Link
                 href={item.href}
                 prefetch
-                className={`flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1.5 px-3 rounded-full border text-[10px] font-medium tracking-wide transition-all duration-200 ${
+                className={`flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1.5 px-3 rounded-full border text-[10px] font-medium tracking-wide transition-all duration-200 active:scale-95 ${
                   isActive
                     ? "bg-[var(--lime)]/12 border-[var(--lime)]/45 text-[var(--lime)] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                     : "border-transparent text-white/55 hover:text-white/85"

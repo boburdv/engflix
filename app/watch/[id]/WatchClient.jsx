@@ -5,6 +5,29 @@ import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 
+function splitMovieTitle(title = "") {
+  const clean = title.trim();
+  if (!clean) return { first: "", second: "", breakLine: false };
+
+  const colonIdx = clean.indexOf(":");
+  if (colonIdx !== -1) {
+    const first = clean.slice(0, colonIdx + 1).trim();
+    const second = clean.slice(colonIdx + 1).trim();
+    return { first, second, breakLine: Boolean(second) };
+  }
+
+  const words = clean.split(/\s+/);
+  if (words.length <= 2) {
+    return { first: clean, second: "", breakLine: false };
+  }
+
+  return {
+    first: words.slice(0, 2).join(" "),
+    second: words.slice(2).join(" "),
+    breakLine: false,
+  };
+}
+
 export default function WatchClient() {
   const { id } = useParams();
   const [movie, setMovie] = useState(null);
@@ -72,32 +95,34 @@ export default function WatchClient() {
       </div>
     );
 
-  const firstTwo = movie.title
-    ? movie.title.split(" ").slice(0, 2).join(" ")
-    : "";
-  const rest = movie.title ? movie.title.split(" ").slice(2).join(" ") : "";
+  const { first, second, breakLine } = splitMovieTitle(movie.title);
 
   return (
     <div className="relative text-[var(--white)] overflow-hidden min-h-[100svh] flex flex-col justify-between">
       <img
         src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
-        className="absolute inset-0 w-full h-full brightness-35 object-cover"
+        className="absolute inset-0 w-full h-full brightness-[0.35] object-cover"
         alt=""
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--background)] via-[var(--background)]/85 to-transparent z-[1]" />
       <div className="pointer-events-none absolute bottom-0 left-0 w-full h-[35%] bg-gradient-to-t from-[var(--background)] to-transparent z-[1]" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-10 md:pb-8 flex-1 flex flex-col justify-center">
-        <div className="flex flex-col md:flex-row gap-6 sm:gap-8 md:gap-12 items-start md:items-center max-w-4xl">
+        <div className="flex flex-col md:flex-row gap-6 sm:gap-8 md:gap-12 items-start md:items-center max-w-5xl">
           <img
             src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
             alt={movie.title}
             className="w-40 sm:w-52 md:w-60 shrink-0 rounded-xl border border-white/10 shadow-2xl shadow-black/60"
           />
           <div className="flex flex-col gap-3.5 sm:gap-5 text-left w-full">
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
-              <span className="text-white">{firstTwo}</span>{" "}
-              <span className="text-[var(--lime)]">{rest}</span>
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.12] text-balance">
+              <span className="text-white">{first}</span>
+              {second && (
+                <>
+                  {" "}
+                  <span className="text-[var(--lime)]">{second}</span>
+                </>
+              )}
             </h1>
 
             <div className="flex flex-wrap items-center justify-start gap-x-3.5 sm:gap-x-4 gap-y-2 text-xs sm:text-sm text-white/90">
@@ -136,13 +161,13 @@ export default function WatchClient() {
                   ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
                   : "-"}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 tabular-nums">
                 <img src="/star.svg" width={14} alt="Rating" />
                 {(movie.vote_average || 0).toFixed(1)}
               </div>
             </div>
 
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-white/85 line-clamp-4 sm:line-clamp-none">
+            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-white/85 line-clamp-4 sm:line-clamp-none text-pretty">
               {movie.overview}
             </p>
 
@@ -152,11 +177,11 @@ export default function WatchClient() {
                   href={`https://drive.google.com/file/d/${driveId}/preview`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-medium text-white bg-[#14171c]/80 backdrop-blur-md border border-[var(--lime)]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-200 hover:bg-[var(--lime)] hover:text-black hover:border-[var(--lime)] hover:shadow-[0_0_24px_rgba(204,255,0,0.35)]"
+                  className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-semibold tracking-wide text-[#0c0e11] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_22px_rgba(204,255,0,0.28)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(204,255,0,0.45)] active:scale-[0.98]"
                 >
                   <img
                     src="/play-icon.svg"
-                    className="w-4 h-4 transition-all duration-200 group-hover:invert"
+                    className="w-4 h-4 invert transition-transform duration-200 group-hover:translate-x-0.5"
                     alt="Play"
                   />
                   WATCH MOVIE
@@ -171,7 +196,7 @@ export default function WatchClient() {
                 <button
                   type="button"
                   onClick={() => setOpenTrailer(true)}
-                  className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-medium text-white/90 bg-[#14171c]/60 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/40 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-medium text-white/90 bg-[#14171c]/65 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/45 hover:bg-white/10 active:scale-[0.98]"
                 >
                   <img src="/play-icon.svg" className="w-4 h-4" alt="Play" />
                   TRAILER
@@ -235,7 +260,7 @@ export default function WatchClient() {
               type="button"
               onClick={() => setOpenTrailer(false)}
               aria-label="Close trailer"
-              className="mb-2 ml-auto flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm transition"
+              className="mb-2 ml-auto flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm transition active:scale-95"
             >
               ✕
             </button>

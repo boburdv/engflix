@@ -9,33 +9,32 @@ export default function Card({ movie }) {
     <Link
       href={`/watch/${movie.tmdb_id || movie.id}`}
       prefetch
-      className="block group"
+      className="block min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]/60 rounded-xl"
     >
-      <article className="cursor-pointer flex flex-col">
-        {/* Poster */}
-        <div className="overflow-hidden relative rounded-xl bg-[#14171c] aspect-[2/3] shadow-lg shadow-black/50 border border-white/10 transition-all duration-200 group-hover:border-[var(--lime)]/45 group-hover:shadow-[0_12px_28px_rgba(0,0,0,0.65)]">
+      <article className="cursor-pointer flex flex-col min-w-0">
+        <div className="overflow-hidden relative rounded-xl bg-[#14171c] aspect-[2/3] border border-white/10 transition-[border-color] duration-200 group-hover:border-[var(--lime)]/55">
           {!imgLoaded && (
             <div className="bg-white/5 w-full h-full animate-pulse" />
           )}
           <img
             src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
             alt={movie.title}
+            loading="lazy"
             decoding="async"
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgLoaded(true)}
-            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+            className={`w-full h-full object-cover transform-gpu [backface-visibility:hidden] transition-transform duration-300 ease-out group-hover:scale-[1.035] ${
               imgLoaded ? "opacity-100" : "opacity-0 absolute inset-0"
             }`}
           />
         </div>
 
-        {/* Info */}
-        <div className="mt-3 sm:mt-3.5 flex flex-col gap-1.5 sm:gap-2">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="line-clamp-1 text-white text-sm sm:text-[15px] font-medium transition-colors duration-200 group-hover:text-[var(--lime)]">
+        <div className="mt-3 sm:mt-3.5 flex flex-col gap-1.5 sm:gap-2 min-w-0">
+          <div className="flex items-baseline justify-between gap-2 min-w-0">
+            <h3 className="line-clamp-1 min-w-0 text-white text-sm sm:text-[15px] font-medium transition-colors duration-200 group-hover:text-[var(--lime)]">
               {movie.title}
             </h3>
-            <span className="text-[var(--lime)] text-xs font-medium shrink-0">
+            <span className="text-[var(--lime)] text-xs font-medium shrink-0 tabular-nums">
               {movie.release_date
                 ? new Date(movie.release_date).getFullYear()
                 : "-"}
@@ -47,7 +46,7 @@ export default function Card({ movie }) {
               HD
             </span>
 
-            <div className="text-[11px] sm:text-xs flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="text-[11px] sm:text-xs flex items-center gap-2 sm:gap-3 shrink-0 tabular-nums">
               <p className="flex items-center gap-1 text-white/70 whitespace-nowrap">
                 <img
                   src="/time-icon.svg"

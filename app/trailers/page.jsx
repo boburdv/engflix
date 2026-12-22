@@ -55,8 +55,9 @@ export default async function TrailersPage() {
 
   const { data: dbMovies, error } = await supabase
     .from("movies")
-    .select("tmdb_id")
-    .order("tmdb_id", { ascending: true })
+    .select("tmdb_id, sort_order")
+    .order("sort_order", { ascending: true, nullsFirst: false })
+    .order("id", { ascending: true })
     .limit(30);
 
   if (error || !dbMovies?.length) return <ReelsFeed items={[]} />;

@@ -1,24 +1,29 @@
 import { supabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
-    // 1. Supabase'dan barcha kinolarni olish
     const { data: dbMovies, error } = await supabase
       .from("movies")
-      .select("tmdb_id");
+      .select("tmdb_id, sort_order")
+      .order("sort_order", { ascending: true, nullsFirst: false })
+      .order("id", { ascending: true });
 
     if (error) throw error;
 
-    // 2. Har bir kino uchun TMDB'dan ma'lumot olish
     const movies = await Promise.all(
-      dbMovies.map(async (movie) => {
+      (dbMovies || []).map(async (movie) => {
         const res = await fetch(
           `https://api.themoviedb.org/3/movie/${movie.tmdb_id}?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}`,
         );
-        return res.json();
+        const data = await res.json();
+        return { ...data, sort_order: movie.sort_order };
       }),
     );
+
+    movies.sort((a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999));
 
     return NextResponse.json(movies);
   } catch (err) {

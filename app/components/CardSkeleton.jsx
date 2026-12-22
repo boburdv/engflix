@@ -2,13 +2,11 @@
 
 export default function CardSkeleton() {
   return (
-    <article className="animate-pulse flex flex-col">
-      {/* Poster skeleton */}
-      <div className="overflow-hidden relative rounded-xl bg-[#14171c] aspect-[2/3] shadow-lg shadow-black/50 border border-white/10 w-full">
+    <article className="animate-pulse flex flex-col min-w-0">
+      <div className="overflow-hidden relative rounded-xl bg-[#14171c] border border-white/10 aspect-[2/3] w-full">
         <div className="w-full h-full bg-white/5" />
       </div>
 
-      {/* Info skeleton */}
       <div className="mt-3 sm:mt-3.5 flex flex-col gap-1.5 sm:gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <div className="flex items-center h-5 sm:h-[22.5px] w-3/4">
