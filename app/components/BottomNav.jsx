@@ -10,6 +10,7 @@ const ITEMS = [
     icon: (
       <svg
         viewBox="0 0 24 24"
+        aria-hidden="true"
         className="w-[18px] h-[18px]"
         fill="none"
         stroke="currentColor"
@@ -28,6 +29,7 @@ const ITEMS = [
     icon: (
       <svg
         viewBox="0 0 24 24"
+        aria-hidden="true"
         className="w-[18px] h-[18px]"
         fill="none"
         stroke="currentColor"
@@ -46,6 +48,7 @@ const ITEMS = [
     icon: (
       <svg
         viewBox="0 0 24 24"
+        aria-hidden="true"
         className="w-[18px] h-[18px]"
         fill="none"
         stroke="currentColor"
@@ -64,6 +67,7 @@ const ITEMS = [
     icon: (
       <svg
         viewBox="0 0 24 24"
+        aria-hidden="true"
         className="w-[18px] h-[18px]"
         fill="none"
         stroke="currentColor"
@@ -80,10 +84,6 @@ const ITEMS = [
 
 export default function BottomNav() {
   const pathname = usePathname();
-
-  if (pathname?.startsWith("/trailers")) {
-    return null;
-  }
 
   return (
     <nav
@@ -102,6 +102,7 @@ export default function BottomNav() {
               <Link
                 href={item.href}
                 prefetch
+                aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1.5 px-3 rounded-full border text-[10px] font-medium tracking-wide transition-all duration-200 active:scale-95 ${
                   isActive
                     ? "bg-[var(--lime)]/12 border-[var(--lime)]/45 text-[var(--lime)] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"

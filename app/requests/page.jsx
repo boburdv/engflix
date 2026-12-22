@@ -284,7 +284,7 @@ export default function RequestsPage() {
               href="/movies"
               className="inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white/85 bg-[#14171c]/65 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/45 hover:bg-white/10 active:scale-[0.98]"
             >
-              BROWSE CATALOG
+              CATALOG
             </Link>
           </div>
         </form>
