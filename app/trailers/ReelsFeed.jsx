@@ -304,11 +304,17 @@ export default function ReelsFeed({ items = [] }) {
               </button>
 
               <div className="absolute left-5 right-20 bottom-6 z-20 flex flex-col gap-2.5">
-                <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-wider">
-                  <span className="px-2 py-0.5 rounded bg-white/10 border border-white/20 text-white font-semibold">
-                    HD
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-[var(--lime)]/10 border border-[var(--lime)]/40 text-[var(--lime)] font-semibold">
+                <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider">
+                  {item.level ? (
+                    <span className="px-2 py-0.5 rounded bg-[var(--lime)] text-[#0c0e11] text-[10.5px] font-extrabold tracking-wide leading-none shrink-0">
+                      {item.level}
+                    </span>
+                  ) : (
+                    <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white text-[10px] font-medium tracking-wide leading-none shrink-0">
+                      HD
+                    </span>
+                  )}
+                  <span className="px-2 py-0.5 rounded bg-[var(--lime)]/10 border border-[var(--lime)]/40 text-[var(--lime)] text-[10.5px] font-semibold leading-none shrink-0">
                     Trailer
                   </span>
                   {item.year && (

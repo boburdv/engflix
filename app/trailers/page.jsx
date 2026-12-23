@@ -9,7 +9,8 @@ export const metadata = {
 
 export const revalidate = 3600;
 
-async function getMovieWithTrailer(tmdbId, apiKey) {
+async function getMovieWithTrailer(dbMovie, apiKey) {
+  const tmdbId = dbMovie.tmdb_id;
   try {
     const res = await fetch(
       `https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${apiKey}&append_to_response=videos`,
@@ -30,6 +31,7 @@ async function getMovieWithTrailer(tmdbId, apiKey) {
 
     return {
       tmdb_id: tmdbId,
+      level: dbMovie.level || null,
       title: movie.title,
       year: movie.release_date ? movie.release_date.slice(0, 4) : "",
       rating: movie.vote_average ? movie.vote_average.toFixed(1) : "0.0",
@@ -55,7 +57,7 @@ export default async function TrailersPage() {
 
   const { data: dbMovies, error } = await supabase
     .from("movies")
-    .select("tmdb_id, sort_order")
+    .select("tmdb_id, sort_order, level")
     .order("sort_order", { ascending: true, nullsFirst: false })
     .order("id", { ascending: true })
     .limit(30);
@@ -63,7 +65,7 @@ export default async function TrailersPage() {
   if (error || !dbMovies?.length) return <ReelsFeed items={[]} />;
 
   const results = await Promise.all(
-    dbMovies.map((m) => getMovieWithTrailer(m.tmdb_id, apiKey)),
+    dbMovies.map((m) => getMovieWithTrailer(m, apiKey)),
   );
 
   return <ReelsFeed items={results.filter(Boolean)} />;
