@@ -148,6 +148,10 @@ export default function ReelsFeed({ items = [] }) {
               setPlayerReady(true);
             }
 
+            if (e.data === YT.PlayerState.BUFFERING) {
+              setPlayerReady(false);
+            }
+
             if (e.data === YT.PlayerState.ENDED) {
               e.target.seekTo(0, true);
               if (!pausedRef.current) {
@@ -236,14 +240,15 @@ export default function ReelsFeed({ items = [] }) {
                 {isActive && !isBroken && (
                   <div
                     ref={hostRef}
-                    className={`absolute inset-0 w-full h-full scale-[1.15] pointer-events-none transition-opacity duration-200 ${
-                      playerReady ? "opacity-100" : "opacity-0"
+                    className={`absolute inset-0 w-full h-full scale-[1.35] pointer-events-none transition-opacity duration-200 ${
+                      showVideo ? "opacity-100" : "opacity-0"
                     }`}
                   />
                 )}
               </div>
 
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-28 z-10 bg-gradient-to-b from-black/90 via-black/40 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 z-10 bg-gradient-to-t from-black via-black/60 to-transparent" />
 
               <button
                 type="button"
@@ -251,16 +256,11 @@ export default function ReelsFeed({ items = [] }) {
                 aria-label={paused ? "Play" : "Pause"}
                 className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer"
               >
-                {paused && isActive && !isBroken && (
-                  <span className="w-16 h-16 rounded-full bg-[#07080b]/80 backdrop-blur-md border border-[var(--lime)]/65 flex items-center justify-center text-[var(--lime)] shadow-2xl">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-7 h-7 translate-x-[1.5px]"
-                      fill="currentColor"
-                    >
-                      <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
-                    </svg>
-                  </span>
+                {isActive && !isBroken && !paused && !playerReady && (
+                  <span
+                    aria-label="Loading trailer"
+                    className="w-12 h-12 rounded-full border-[3px] border-white/25 border-t-white animate-spin"
+                  />
                 )}
               </button>
 

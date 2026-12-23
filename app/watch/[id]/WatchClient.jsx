@@ -35,6 +35,7 @@ export default function WatchClient() {
   const [trailer, setTrailer] = useState(null);
   const [openTrailer, setOpenTrailer] = useState(false);
   const [driveId, setDriveId] = useState(null);
+  const [level, setLevel] = useState(null);
   const [driveLoading, setDriveLoading] = useState(true);
 
   const API = process.env.NEXT_PUBLIC_TMDB_API_KEY;
@@ -55,7 +56,11 @@ export default function WatchClient() {
           fetch(
             `https://api.themoviedb.org/3/movie/${id}/videos?api_key=${API}`,
           ).then((r) => r.json()),
-          supabase.from("movies").select("drive_id").eq("tmdb_id", id).single(),
+          supabase
+            .from("movies")
+            .select("drive_id, level")
+            .eq("tmdb_id", id)
+            .single(),
         ]);
 
         if (!active) return;
@@ -63,7 +68,10 @@ export default function WatchClient() {
         setCast((c.cast || []).slice(0, 7));
         const t = (v.results || []).find((x) => x.type === "Trailer");
         if (t) setTrailer(t.key);
-        if (supaRes?.data) setDriveId(supaRes.data.drive_id);
+        if (supaRes?.data) {
+          setDriveId(supaRes.data.drive_id);
+          setLevel(supaRes.data.level);
+        }
       } catch (err) {
         console.error("Fetch error:", err);
       } finally {
@@ -126,9 +134,11 @@ export default function WatchClient() {
             </h1>
 
             <div className="flex flex-wrap items-center justify-start gap-x-3.5 sm:gap-x-4 gap-y-2 text-xs sm:text-sm text-white/90">
-              <span className="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-white text-[11px] font-medium">
-                HD
-              </span>
+              {level && (
+                <span className="px-2 py-0.5 rounded bg-[var(--lime)] text-[#0c0e11] text-[11px] font-extrabold tracking-wide uppercase leading-none">
+                  {level}
+                </span>
+              )}
               <span className="sm:hidden">
                 {movie.genres
                   ?.slice(0, 2)
@@ -237,7 +247,7 @@ export default function WatchClient() {
                       {a.name}
                     </p>
                     <p className="text-[11px] text-white/50 line-clamp-1">
-                      {a.character}
+                      {a.character?.split(/\s+/).slice(0, 2).join(" ")}
                     </p>
                   </div>
                 </div>

@@ -7,7 +7,7 @@ export async function GET() {
   try {
     const { data: dbMovies, error } = await supabase
       .from("movies")
-      .select("tmdb_id, sort_order")
+      .select("tmdb_id, sort_order, level")
       .order("sort_order", { ascending: true, nullsFirst: false })
       .order("id", { ascending: true });
 
@@ -19,7 +19,7 @@ export async function GET() {
           `https://api.themoviedb.org/3/movie/${movie.tmdb_id}?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}`,
         );
         const data = await res.json();
-        return { ...data, sort_order: movie.sort_order };
+        return { ...data, sort_order: movie.sort_order, level: movie.level };
       }),
     );
 

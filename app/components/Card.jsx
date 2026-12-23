@@ -16,6 +16,7 @@ export default function Card({ movie }) {
           {!imgLoaded && (
             <div className="bg-white/5 w-full h-full animate-pulse" />
           )}
+
           <img
             src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
             alt={movie.title}
@@ -42,16 +43,22 @@ export default function Card({ movie }) {
           </div>
 
           <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-white/70">
-            <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white text-[10px] font-medium tracking-wide shrink-0">
-              HD
-            </span>
+            {movie.level ? (
+              <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[var(--lime)] text-[#0c0e11] text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase leading-none shrink-0">
+                {movie.level}
+              </span>
+            ) : (
+              <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white text-[10px] font-medium tracking-wide shrink-0">
+                HD
+              </span>
+            )}
 
-            <div className="text-[11px] sm:text-xs flex items-center gap-2 sm:gap-3 shrink-0 tabular-nums">
+            <div className="text-[10.5px] sm:text-xs flex items-center gap-1.5 sm:gap-3 shrink-0 tabular-nums">
               <p className="flex items-center gap-1 text-white/70 whitespace-nowrap">
                 <img
                   src="/time-icon.svg"
-                  width={13}
-                  className="opacity-70"
+                  width={12}
+                  className="opacity-70 shrink-0"
                   alt="Time"
                 />
                 {movie.runtime
@@ -63,7 +70,7 @@ export default function Card({ movie }) {
                 <img
                   src="/star.svg"
                   width={12}
-                  className="opacity-90"
+                  className="opacity-90 shrink-0"
                   alt="Rating"
                 />
                 {(movie.vote_average || 0).toFixed(1)}

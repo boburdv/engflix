@@ -32,7 +32,7 @@ export default function MoviesPage() {
       count,
     } = await supabase
       .from("movies")
-      .select("tmdb_id, sort_order", { count: "exact" })
+      .select("tmdb_id, sort_order, level", { count: "exact" })
       .order("sort_order", { ascending: true, nullsFirst: false })
       .order("id", { ascending: true })
       .range(from, to);
@@ -46,7 +46,7 @@ export default function MoviesPage() {
         );
         if (!res.ok) return null;
         const data = await res.json();
-        return { ...data, sort_order: m.sort_order };
+        return { ...data, sort_order: m.sort_order, level: m.level };
       }),
     );
 
