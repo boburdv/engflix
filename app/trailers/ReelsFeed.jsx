@@ -3,6 +3,14 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import Link from "next/link";
 
+function createSlug(title = "") {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+}
+
 function loadYouTubeAPI() {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -217,6 +225,10 @@ export default function ReelsFeed({ items = [] }) {
         const isBroken = brokenIds.has(item.tmdb_id);
         const bgImage = item.backdrop || item.poster;
         const showVideo = isActive && !isBroken && playerReady;
+        const slug = createSlug(item.title);
+        const watchHref = slug
+          ? `/watch/${item.tmdb_id}-${slug}`
+          : `/watch/${item.tmdb_id}`;
 
         return (
           <section
@@ -342,7 +354,7 @@ export default function ReelsFeed({ items = [] }) {
 
                 <div className="pt-1 flex items-center gap-2.5">
                   <Link
-                    href={`/watch/${item.tmdb_id}`}
+                    href={watchHref}
                     prefetch
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--lime)] border border-[var(--lime)] text-[#0c0e11] shadow-[0_0_20px_rgba(204,255,0,0.26)] hover:brightness-105 hover:scale-[1.02] text-[11px] uppercase tracking-wider font-semibold active:scale-95 transition-all"
                   >

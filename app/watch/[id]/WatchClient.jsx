@@ -29,7 +29,8 @@ function splitMovieTitle(title = "") {
 }
 
 export default function WatchClient() {
-  const { id } = useParams();
+  const params = useParams();
+  const id = String(params?.id || "").split("-")[0];
   const [movie, setMovie] = useState(null);
   const [cast, setCast] = useState([]);
   const [trailer, setTrailer] = useState(null);
@@ -41,6 +42,7 @@ export default function WatchClient() {
   const API = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
   useEffect(() => {
+    if (!id) return;
     let active = true;
 
     const fetchAll = async () => {

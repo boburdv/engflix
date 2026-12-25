@@ -24,7 +24,7 @@ export const metadata = {
     template: "%s | ENGFLIX",
   },
   description:
-    "Watch curated HD movies in original English with subtitles to practice listening and vocabulary.",
+    "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.",
   alternates: {
     canonical: "/",
   },
@@ -33,7 +33,7 @@ export const metadata = {
     siteName: "ENGFLIX",
     title: "ENGFLIX — Watch English Movies to Learn English",
     description:
-      "Watch curated HD movies in original English with subtitles to practice listening and vocabulary.",
+      "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.",
     url: "/",
     images: [
       {
@@ -46,7 +46,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "ENGFLIX — Watch English Movies to Learn English",
     description:
-      "Watch curated HD movies in original English with subtitles to practice listening and vocabulary.",
+      "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.",
     images: ["/engflix-logo.png"],
   },
   robots: {

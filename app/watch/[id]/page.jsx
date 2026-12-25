@@ -4,6 +4,10 @@ import WatchClient from "./WatchClient";
 const SITE_URL = "https://engflix.uz";
 export const revalidate = 3600;
 
+function extractId(rawId) {
+  return String(rawId || "").split("-")[0];
+}
+
 async function getMovie(id) {
   const apiKey =
     process.env.TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY;
@@ -18,7 +22,9 @@ async function getMovie(id) {
 }
 
 export async function generateMetadata({ params }) {
-  const { id } = await params;
+  const { id: rawId } = await params;
+  const id = extractId(rawId);
+
   const [movie, dbRes] = await Promise.all([
     getMovie(id),
     supabase
@@ -61,10 +67,10 @@ export async function generateMetadata({ params }) {
     robots: dbRes?.data?.drive_id
       ? { index: true, follow: true }
       : { index: false, follow: true },
-    alternates: { canonical: `/watch/${id}` },
+    alternates: { canonical: `/watch/${rawId}` },
     openGraph: {
       type: "video.movie",
-      url: `${SITE_URL}/watch/${id}`,
+      url: `${SITE_URL}/watch/${rawId}`,
       title: `${title} | ENGFLIX`,
       description,
       images: [{ url: poster, alt: movie.title }],
@@ -79,7 +85,9 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function WatchPage({ params }) {
-  const { id } = await params;
+  const { id: rawId } = await params;
+  const id = extractId(rawId);
+
   const [movie, dbRes] = await Promise.all([
     getMovie(id),
     supabase.from("movies").select("level").eq("tmdb_id", id).maybeSingle(),
@@ -97,7 +105,7 @@ export default async function WatchPage({ params }) {
           : undefined,
         inLanguage: "en",
         educationalLevel: dbRes?.data?.level || undefined,
-        url: `${SITE_URL}/watch/${id}`,
+        url: `${SITE_URL}/watch/${rawId}`,
       }
     : null;
 

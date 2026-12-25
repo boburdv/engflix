@@ -2,12 +2,23 @@
 import Link from "next/link";
 import { useState } from "react";
 
+function createSlug(title = "") {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+}
+
 export default function Card({ movie }) {
   const [imgLoaded, setImgLoaded] = useState(false);
+  const movieId = movie.tmdb_id || movie.id;
+  const slug = createSlug(movie.title);
+  const href = slug ? `/watch/${movieId}-${slug}` : `/watch/${movieId}`;
 
   return (
     <Link
-      href={`/watch/${movie.tmdb_id || movie.id}`}
+      href={href}
       prefetch
       className="block min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]/60 rounded-xl"
     >

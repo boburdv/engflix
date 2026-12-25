@@ -14,7 +14,10 @@ export default function Home() {
     fetch("/api/movies")
       .then((res) => res.json())
       .then((data) => {
-        setMovies(data.slice(0, 10));
+        setMovies(Array.isArray(data) ? data.slice(0, 10) : []);
+      })
+      .catch(() => {
+        setMovies([]);
       })
       .finally(() => setLoading(false));
   }, []);
