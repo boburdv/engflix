@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
+export const revalidate = 3600;
+
 const SITE_URL = "https://engflix.uz";
 
 export default async function sitemap() {

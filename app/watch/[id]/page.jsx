@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import WatchClient from "./WatchClient";
 
 const SITE_URL = "https://engflix.uz";
+export const revalidate = 3600;
 
 async function getMovie(id) {
   const apiKey =
@@ -10,7 +11,7 @@ async function getMovie(id) {
 
   const res = await fetch(
     `https://api.themoviedb.org/3/movie/${id}?api_key=${apiKey}`,
-    { next: { revalidate: 86400 } },
+    { next: { revalidate: 3600 } },
   );
   if (!res.ok) return null;
   return res.json();
@@ -20,7 +21,11 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const [movie, dbRes] = await Promise.all([
     getMovie(id),
-    supabase.from("movies").select("drive_id").eq("tmdb_id", id).maybeSingle(),
+    supabase
+      .from("movies")
+      .select("drive_id, level")
+      .eq("tmdb_id", id)
+      .maybeSingle(),
   ]);
 
   if (!movie?.title) {
@@ -31,12 +36,14 @@ export async function generateMetadata({ params }) {
   }
 
   const year = movie.release_date ? movie.release_date.slice(0, 4) : "";
-  const title = year
-    ? `${movie.title} (${year}) — Watch in English`
-    : `${movie.title} — Watch in English`;
-  const description = movie.overview
-    ? `${movie.overview.slice(0, 145)} Original English audio & subtitles on ENGFLIX.`
-    : `Watch ${movie.title} in original English with subtitles on ENGFLIX.`;
+  const level = dbRes?.data?.level ? ` (${dbRes.data.level})` : "";
+  const baseTitle = year ? `${movie.title} (${year})` : movie.title;
+
+  const title = `${baseTitle}${level} — Ingliz tilida, English Subtitles`;
+  const overviewShort = movie.overview ? movie.overview.slice(0, 115) : "";
+  const description =
+    `${baseTitle}${level} filmini ingliz tilida (original English), subtitr bilan ko'ring. ${overviewShort}`.trim();
+
   const poster = movie.poster_path
     ? `https://image.tmdb.org/t/p/w780${movie.poster_path}`
     : "/engflix-logo.png";
@@ -44,6 +51,13 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
+    keywords: [
+      movie.title,
+      `${movie.title} ingliz tilida`,
+      `${movie.title} english`,
+      `${movie.title} subtitr`,
+      "ENGFLIX",
+    ],
     robots: dbRes?.data?.drive_id
       ? { index: true, follow: true }
       : { index: false, follow: true },
@@ -51,13 +65,13 @@ export async function generateMetadata({ params }) {
     openGraph: {
       type: "video.movie",
       url: `${SITE_URL}/watch/${id}`,
-      title,
+      title: `${title} | ENGFLIX`,
       description,
       images: [{ url: poster, alt: movie.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: `${title} | ENGFLIX`,
       description,
       images: [poster],
     },
@@ -66,7 +80,10 @@ export async function generateMetadata({ params }) {
 
 export default async function WatchPage({ params }) {
   const { id } = await params;
-  const movie = await getMovie(id);
+  const [movie, dbRes] = await Promise.all([
+    getMovie(id),
+    supabase.from("movies").select("level").eq("tmdb_id", id).maybeSingle(),
+  ]);
 
   const jsonLd = movie?.title
     ? {
@@ -79,6 +96,7 @@ export default async function WatchPage({ params }) {
           ? `https://image.tmdb.org/t/p/w780${movie.poster_path}`
           : undefined,
         inLanguage: "en",
+        educationalLevel: dbRes?.data?.level || undefined,
         url: `${SITE_URL}/watch/${id}`,
       }
     : null;
