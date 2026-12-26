@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useMemo } from "react";
 import Link from "next/link";
-import LevelBadge from "./LevelBadge";
+import LevelBadge from "@/app/components/LevelBadge";
 
 function createSlug(title = "") {
   return title

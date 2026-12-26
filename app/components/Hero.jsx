@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import LevelBadge from "./LevelBadge";
+import LevelBadge from "@/app/components/LevelBadge";
 
 const MOVIES = [
   { id: 1087192, video: "/hero-video/your-dragon.mp4" },

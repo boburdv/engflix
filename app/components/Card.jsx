@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import LevelBadge from "./LevelBadge";
+import LevelBadge from "@/app/components/LevelBadge";
 
 function createSlug(title = "") {
   return title
