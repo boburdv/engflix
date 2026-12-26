@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import LevelBadge from "./LevelBadge";
+import LevelBadge from "@/app/components/LevelBadge";
 
 function splitMovieTitle(title = "") {
   const clean = title.trim();
