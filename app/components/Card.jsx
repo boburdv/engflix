@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import LevelBadge from "./LevelBadge";
 
 function createSlug(title = "") {
   return title
@@ -41,31 +42,23 @@ export default function Card({ movie }) {
           />
         </div>
 
-        <div className="mt-3 sm:mt-3.5 flex flex-col gap-1.5 sm:gap-2 min-w-0">
+        <div className="mt-2.5 sm:mt-3.5 flex flex-col gap-1.5 sm:gap-2 min-w-0">
           <div className="flex items-baseline justify-between gap-2 min-w-0">
-            <h3 className="line-clamp-1 min-w-0 text-white text-sm sm:text-[15px] font-medium transition-colors duration-200 group-hover:text-[var(--lime)]">
+            <h3 className="line-clamp-1 min-w-0 text-white text-[13px] sm:text-[15px] font-medium transition-colors duration-200 group-hover:text-[var(--lime)]">
               {movie.title}
             </h3>
-            <span className="text-[var(--lime)] text-xs font-medium shrink-0 tabular-nums">
+            <span className="text-white/55 text-[11px] sm:text-xs font-medium shrink-0 tabular-nums">
               {movie.release_date
                 ? new Date(movie.release_date).getFullYear()
                 : "-"}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-white/70">
-            {movie.level ? (
-              <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[var(--lime)] text-[#0c0e11] text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase leading-none shrink-0">
-                {movie.level}
-              </span>
-            ) : (
-              <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white text-[10px] font-medium tracking-wide shrink-0">
-                HD
-              </span>
-            )}
+          <div className="flex items-center justify-between gap-2 text-white/75">
+            <LevelBadge level={movie.level} />
 
-            <div className="text-[10.5px] sm:text-xs flex items-center gap-1.5 sm:gap-3 shrink-0 tabular-nums">
-              <p className="flex items-center gap-1 text-white/70 whitespace-nowrap">
+            <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs shrink-0 tabular-nums">
+              <span className="hidden sm:inline-flex items-center gap-1 text-white/70 whitespace-nowrap">
                 <img
                   src="/time-icon.svg"
                   width={12}
@@ -75,9 +68,9 @@ export default function Card({ movie }) {
                 {movie.runtime
                   ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
                   : "-"}
-              </p>
+              </span>
 
-              <p className="flex items-center gap-1 text-white/90 font-medium whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 text-white/90 font-medium whitespace-nowrap">
                 <img
                   src="/star.svg"
                   width={12}
@@ -85,7 +78,7 @@ export default function Card({ movie }) {
                   alt="Rating"
                 />
                 {(movie.vote_average || 0).toFixed(1)}
-              </p>
+              </span>
             </div>
           </div>
         </div>

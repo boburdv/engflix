@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import LevelBadge from "./LevelBadge";
 
 const MOVIES = [
   { id: 1087192, video: "/hero-video/your-dragon.mp4" },
@@ -145,11 +146,7 @@ export default function Hero() {
           </h1>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-white/80 animate-slide-up d350 text-xs sm:text-sm">
-            {movie.level && (
-              <span className="px-2 py-0.5 rounded bg-[var(--lime)] text-[#0c0e11] text-[11px] font-extrabold tracking-wide uppercase leading-none">
-                {movie.level}
-              </span>
-            )}
+            {movie.level && <LevelBadge level={movie.level} />}
 
             <span className="sm:hidden truncate max-w-[70vw]">
               {movie.genres

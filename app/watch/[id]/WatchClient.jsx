@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import LevelBadge from "./LevelBadge";
 
 function splitMovieTitle(title = "") {
   const clean = title.trim();
@@ -105,7 +106,7 @@ export default function WatchClient() {
       </div>
     );
 
-  const { first, second, breakLine } = splitMovieTitle(movie.title);
+  const { first, second } = splitMovieTitle(movie.title);
 
   return (
     <div className="relative text-[var(--white)] overflow-hidden min-h-[100svh] flex flex-col justify-between">
@@ -136,11 +137,7 @@ export default function WatchClient() {
             </h1>
 
             <div className="flex flex-wrap items-center justify-start gap-x-3.5 sm:gap-x-4 gap-y-2 text-xs sm:text-sm text-white/90">
-              {level && (
-                <span className="px-2 py-0.5 rounded bg-[var(--lime)] text-[#0c0e11] text-[11px] font-extrabold tracking-wide uppercase leading-none">
-                  {level}
-                </span>
-              )}
+              {level && <LevelBadge level={level} />}
               <span className="sm:hidden">
                 {movie.genres
                   ?.slice(0, 2)
