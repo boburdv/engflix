@@ -12,6 +12,10 @@ const PREFERRED_GENRE_TITLES = {
   10751: "home alone",
 };
 
+const TRENDING_IDS = [1402, 866398, 463272, 420818, 772, 315162];
+
+const getMovieKey = (movie) => String(movie.tmdb_id ?? movie.id);
+
 function GenreRow({ movies, loading }) {
   const genres = useMemo(() => {
     const map = new Map();
@@ -247,7 +251,7 @@ function MovieRow({
               ))
             : movies.map((movie) => (
                 <div
-                  key={movie.tmdb_id || movie.id}
+                  key={getMovieKey(movie)}
                   className="shrink-0 snap-start w-[46%] sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-4.5rem)/4)] xl:w-[calc((100%-6rem)/5)]"
                 >
                   <Card movie={movie} />
@@ -297,7 +301,13 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const trending = movies.slice(0, 10);
+  const trending = useMemo(() => {
+    if (TRENDING_IDS.length === 0) return movies.slice(0, 10);
+
+    const byId = new Map(movies.map((m) => [getMovieKey(m), m]));
+    return TRENDING_IDS.map((id) => byId.get(String(id))).filter(Boolean);
+  }, [movies]);
+
   const beginner = movies.filter((m) =>
     ["A1", "A2"].includes(m.level?.toUpperCase()),
   );
