@@ -238,7 +238,7 @@ function MoviesContent() {
         .from("movies")
         .select("tmdb_id, sort_order, level", { count: "exact" })
         .order("sort_order", { ascending: true, nullsFirst: false })
-        .order("id", { ascending: true });
+        .order("tmdb_id", { ascending: true });
 
       const levelObj = LEVEL_FILTERS.find((f) => f.key === activeLevel);
       if (levelObj?.levels) {
