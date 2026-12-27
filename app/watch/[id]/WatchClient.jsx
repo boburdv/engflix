@@ -63,7 +63,7 @@ export default function WatchClient() {
             .from("movies")
             .select("drive_id, level")
             .eq("tmdb_id", id)
-            .single(),
+            .maybeSingle(),
         ]);
 
         if (!active) return;
