@@ -9,7 +9,7 @@ export async function GET() {
       .from("movies")
       .select("tmdb_id, sort_order, level")
       .order("sort_order", { ascending: true, nullsFirst: false })
-      .order("id", { ascending: true });
+      .order("tmdb_id", { ascending: true });
 
     if (error) throw error;
 
