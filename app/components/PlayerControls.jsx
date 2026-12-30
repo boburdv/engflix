@@ -101,7 +101,7 @@ export default function PlayerControls({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`fixed inset-x-0 bottom-0 z-30 px-3 sm:px-7 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 pt-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent transition-all duration-200 ${
+      className={`fixed inset-x-0 bottom-0 z-30 px-3 sm:px-7 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-5 pt-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent transition-all duration-200 ${
         visible
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-2 pointer-events-none"
@@ -118,7 +118,7 @@ export default function PlayerControls({
           onSeekHover(ratio * duration, e.clientX - rect.left);
         }}
         onMouseLeave={() => onSeekHover(null, 0)}
-        className="group/bar relative h-5 flex items-center cursor-pointer mb-1.5 sm:mb-2"
+        className="group/bar relative h-6 sm:h-5 flex items-center cursor-pointer mb-1.5 sm:mb-2 touch-none"
       >
         {hoverTime !== null && duration > 0 && (
           <div
@@ -128,7 +128,6 @@ export default function PlayerControls({
             {formatTime(hoverTime)}
           </div>
         )}
-
         <div className="relative w-full h-[3px] group-hover/bar:h-[5px] rounded-full bg-white/20 transition-all duration-150">
           <div
             style={{ width: `${bufferedPct}%` }}
@@ -138,7 +137,7 @@ export default function PlayerControls({
             style={{ width: `${progressPct}%` }}
             className="relative h-full rounded-full bg-[var(--lime)]"
           >
-            <span className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime-shadow)] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
+            <span className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime-shadow)] scale-100 sm:scale-0 sm:group-hover/bar:scale-100 transition-transform duration-150" />
           </div>
         </div>
         <input
@@ -172,7 +171,7 @@ export default function PlayerControls({
             )}
           </button>
 
-          <div className="group/vol flex items-center overflow-visible">
+          <div className="group/vol flex items-center overflow-visible shrink-0">
             <button
               type="button"
               onClick={onToggleMute}
@@ -248,7 +247,7 @@ export default function PlayerControls({
               {playbackRate}x
             </button>
             {speedMenuOpen && (
-              <div className="fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:absolute sm:right-0 sm:bottom-full sm:mb-5 w-24 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] z-40">
+              <div className="absolute right-0 bottom-full mb-4 w-24 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] z-40">
                 {SPEEDS.map((rate) => (
                   <button
                     key={rate}
@@ -304,9 +303,9 @@ export default function PlayerControls({
             {showHelp && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:absolute sm:inset-auto sm:right-0 sm:bottom-full sm:mb-5 sm:w-72 max-h-[68dvh] overflow-y-auto no-scrollbar rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-3 shadow-[0_18px_44px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] text-[13px] text-white z-40"
+                className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:bottom-full sm:right-0 sm:mb-4 w-auto sm:w-72 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-3 shadow-[0_18px_44px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] text-[13px] text-white z-40"
               >
-                <p className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)] sticky top-0 bg-[var(--surface)]/95 z-10">
+                <p className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)]">
                   Controls
                 </p>
                 <div className="mt-1.5 space-y-1">
@@ -325,7 +324,7 @@ export default function PlayerControls({
                           {item.label}
                         </span>
                       </span>
-                      <span className="text-xs font-semibold text-[var(--lime)] shrink-0">
+                      <span className="hidden sm:inline text-xs font-semibold text-[var(--lime)] shrink-0">
                         {item.hint}
                       </span>
                     </button>

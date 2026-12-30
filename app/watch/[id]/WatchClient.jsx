@@ -8,7 +8,6 @@ import LevelBadge from "@/app/components/LevelBadge";
 import StudyPlayer from "@/app/components/StudyPlayer";
 import TrailerModal from "@/app/components/TrailerModal";
 import { splitMovieTitle } from "@/lib/playerUtils";
-
 export default function WatchClient() {
   const params = useParams();
   const id = String(params?.id || "").split("-")[0];
@@ -25,6 +24,7 @@ export default function WatchClient() {
 
   const API = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
+  // TMDB va Supabase'dan film ma'lumotlarini yuklash
   useEffect(() => {
     if (!id) return;
     let active = true;
@@ -78,6 +78,7 @@ export default function WatchClient() {
     };
   }, [id, API]);
 
+  // Treyler modalini Esc bilan yopish
   useEffect(() => {
     if (!openTrailer) return;
     const onKeyDown = (e) => {
@@ -102,25 +103,21 @@ export default function WatchClient() {
 
   return (
     <div className="relative text-[var(--white)] overflow-hidden min-h-[100svh] flex flex-col justify-between">
-      {posterBackdrop && (
-        <img
-          src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
-          className="absolute inset-0 w-full h-full brightness-[0.35] object-cover"
-          alt=""
-        />
-      )}
+      <img
+        src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+        className="absolute inset-0 w-full h-full brightness-[0.35] object-cover"
+        alt=""
+      />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--background)] via-[var(--background)]/85 to-transparent z-[1]" />
       <div className="pointer-events-none absolute bottom-0 left-0 w-full h-[35%] bg-gradient-to-t from-[var(--background)] to-transparent z-[1]" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-10 md:pb-8 flex-1 flex flex-col justify-center">
         <div className="flex flex-col md:flex-row gap-6 sm:gap-8 md:gap-12 items-start md:items-center max-w-5xl">
-          {movie.poster_path && (
-            <img
-              src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-              alt={movie.title}
-              className="w-40 sm:w-52 md:w-60 shrink-0 rounded-xl border border-white/10 shadow-2xl shadow-black/60"
-            />
-          )}
+          <img
+            src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+            alt={movie.title}
+            className="w-40 sm:w-52 md:w-60 shrink-0 rounded-xl border border-white/10 shadow-2xl shadow-black/60"
+          />
           <div className="flex flex-col gap-3.5 sm:gap-5 text-left w-full">
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.12] text-balance">
               <span className="text-[var(--white)]">{first}</span>

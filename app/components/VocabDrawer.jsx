@@ -49,9 +49,9 @@ export default function VocabDrawer({
       {showVocab && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed top-[calc(3.75rem+env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] sm:absolute sm:top-full sm:right-0 sm:mt-3 w-[min(19rem,calc(100vw-1.5rem-env(safe-area-inset-left)-env(safe-area-inset-right)))] sm:w-72 max-h-[68dvh] flex flex-col rounded-2xl bg-[var(--surface)]/92 backdrop-blur-xl border border-[var(--border-subtle)] p-3 shadow-[0_12px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] text-white z-40"
+          className="fixed sm:absolute inset-x-3 sm:inset-x-auto top-16 sm:top-full sm:right-0 sm:mt-3 w-auto sm:w-80 max-h-[62dvh] sm:max-h-[60vh] flex flex-col rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-3 shadow-[0_12px_28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] text-white z-40"
         >
-          <p className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)] tabular-nums shrink-0">
+          <p className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)] tabular-nums">
             Dictionary ({savedWords.length})
           </p>
 
