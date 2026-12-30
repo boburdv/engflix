@@ -1,21 +1,30 @@
 "use client";
+
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import LevelBadge from "@/app/components/LevelBadge";
+import { createSlug } from "@/lib/trailers";
 
-function createSlug(title = "") {
-  return title
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-");
-}
-
-export default function Card({ movie }) {
+export default function Card({ movie, eager = false }) {
   const [imgLoaded, setImgLoaded] = useState(false);
+
   const movieId = movie.tmdb_id || movie.id;
   const slug = createSlug(movie.title);
   const href = slug ? `/watch/${movieId}-${slug}` : `/watch/${movieId}`;
+  const posterUrl = movie.poster_path
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+    : null;
+  const year = movie.release_date ? movie.release_date.slice(0, 4) : "-";
+  const runtime = movie.runtime
+    ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
+    : "-";
+  const rating = (movie.vote_average || 0).toFixed(1);
+
+  const imgRef = useCallback((node) => {
+    if (node && node.complete && node.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, []);
 
   return (
     <Link
@@ -24,22 +33,26 @@ export default function Card({ movie }) {
       className="block min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]/60 rounded-xl"
     >
       <article className="cursor-pointer flex flex-col min-w-0">
-        <div className="overflow-hidden relative rounded-xl bg-[#14171c] aspect-[2/3] border border-white/10 transition-[border-color] duration-200 group-hover:border-[var(--lime)]/55">
-          {!imgLoaded && (
-            <div className="bg-white/5 w-full h-full animate-pulse" />
+        <div className="overflow-hidden relative rounded-xl bg-[var(--surface)] aspect-[2/3] border border-[var(--border-subtle)] transition-colors duration-200 group-hover:border-[var(--lime-border)]">
+          {posterUrl ? (
+            <img
+              ref={imgRef}
+              src={posterUrl}
+              alt={movie.title}
+              loading={eager ? "eager" : "lazy"}
+              fetchPriority={eager ? "high" : "auto"}
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgLoaded(true)}
+              className={`w-full h-full object-cover transform-gpu [backface-visibility:hidden] transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+                imgLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-white/30 text-xs uppercase tracking-wider px-2 text-center">
+              No Poster
+            </div>
           )}
-
-          <img
-            src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-            alt={movie.title}
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setImgLoaded(true)}
-            onError={() => setImgLoaded(true)}
-            className={`w-full h-full object-cover transform-gpu [backface-visibility:hidden] transition-transform duration-300 ease-out group-hover:scale-[1.035] ${
-              imgLoaded ? "opacity-100" : "opacity-0 absolute inset-0"
-            }`}
-          />
         </div>
 
         <div className="mt-2.5 sm:mt-3.5 flex flex-col gap-1.5 sm:gap-2 min-w-0">
@@ -48,9 +61,7 @@ export default function Card({ movie }) {
               {movie.title}
             </h3>
             <span className="text-white/55 text-[11px] sm:text-xs font-medium shrink-0 tabular-nums">
-              {movie.release_date
-                ? new Date(movie.release_date).getFullYear()
-                : "-"}
+              {year}
             </span>
           </div>
 
@@ -62,22 +73,24 @@ export default function Card({ movie }) {
                 <img
                   src="/time-icon.svg"
                   width={12}
+                  height={12}
                   className="opacity-70 shrink-0"
-                  alt="Time"
+                  alt=""
+                  aria-hidden="true"
                 />
-                {movie.runtime
-                  ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
-                  : "-"}
+                {runtime}
               </span>
 
               <span className="inline-flex items-center gap-1 text-white/90 font-medium whitespace-nowrap">
                 <img
                   src="/star.svg"
                   width={12}
+                  height={12}
                   className="opacity-90 shrink-0"
-                  alt="Rating"
+                  alt=""
+                  aria-hidden="true"
                 />
-                {(movie.vote_average || 0).toFixed(1)}
+                {rating}
               </span>
             </div>
           </div>

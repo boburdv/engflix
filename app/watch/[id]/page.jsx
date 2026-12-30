@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
     getMovie(id),
     supabase
       .from("movies")
-      .select("drive_id, level")
+      .select("video_url, subtitle_url, level")
       .eq("tmdb_id", id)
       .maybeSingle(),
   ]);
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }) {
       `${movie.title} subtitr`,
       "ENGFLIX",
     ],
-    robots: dbRes?.data?.drive_id
+    robots: dbRes?.data?.video_url
       ? { index: true, follow: true }
       : { index: false, follow: true },
     alternates: { canonical: `/watch/${rawId}` },

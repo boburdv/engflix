@@ -1,130 +1,14 @@
 "use client";
 
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import Card from "../components/Card";
-import CardSkeleton from "../components/CardSkeleton";
-import { supabase } from "@/lib/supabase";
-
-const PAGE_SIZE = 15;
-
-const LEVEL_FILTERS = [
-  { key: "all", label: "All", levels: null },
-  { key: "beginner", label: "A1–A2", levels: ["A1", "A2"] },
-  { key: "intermediate", label: "B1–B2", levels: ["B1", "B2"] },
-  { key: "advanced", label: "C1–C2", levels: ["C1", "C2"] },
-];
-
-const RATING_THRESHOLDS = [
-  { key: "all", label: "Any Rating", min: 0 },
-  { key: "6", label: "6.0+", min: 6 },
-  { key: "7", label: "7.0+", min: 7 },
-  { key: "8", label: "8.0+", min: 8 },
-];
-
-function GlassSelect({ id, label, value, options, onChange }) {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleOutside = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-    const handleEsc = (e) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleEsc);
-    return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [open]);
-
-  const selected =
-    options.find((opt) => String(opt.value) === String(value)) || options[0];
-
-  return (
-    <div ref={wrapRef} className="relative">
-      <span className="block text-[11px] font-medium tracking-wider uppercase text-white/70 mb-1.5">
-        {label}
-      </span>
-
-      <button
-        id={id}
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between rounded-xl bg-[#0c0e11]/85 border px-3.5 py-2.5 text-sm text-white outline-none transition backdrop-blur-md active:scale-[0.99] cursor-pointer ${
-          open
-            ? "border-[#CCFF00]/70 ring-1 ring-[#CCFF00]/40"
-            : "border-white/15 hover:border-white/30"
-        }`}
-      >
-        <span className="truncate">{selected?.label}</span>
-        <svg
-          className={`h-4 w-4 shrink-0 ml-2 text-white/60 transition-transform duration-200 ${
-            open ? "rotate-180 text-[#CCFF00]" : ""
-          }`}
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m6 8 4 4 4-4" />
-        </svg>
-      </button>
-
-      {open && (
-        <div
-          role="listbox"
-          className="absolute left-0 right-0 z-40 mt-1.5 max-h-52 overflow-y-auto rounded-xl border border-white/15 bg-[#12151a]/95 backdrop-blur-xl p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]"
-        >
-          {options.map((opt) => {
-            const isSelected = String(opt.value) === String(value);
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
-                className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm transition cursor-pointer ${
-                  isSelected
-                    ? "bg-[#CCFF00]/15 text-[#CCFF00] font-medium"
-                    : "text-white/80 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#CCFF00]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
+import CardSkeleton from "@/app/components/CardSkeleton";
+import MoviesToolbar from "@/app/components/MoviesToolbar";
+import MoviesGrid from "@/app/components/MoviesGrid";
+import useMoviesCatalog from "@/lib/useMoviesCatalog";
 
 function MoviesContent() {
+<<<<<<< HEAD
   const searchParams = useSearchParams();
   const initialParam = searchParams.get("level") || "all";
   const initialLevel = LEVEL_FILTERS.some((f) => f.key === initialParam)
@@ -444,260 +328,54 @@ function MoviesContent() {
     setSelectedYear("all");
     setSelectedRating("all");
   };
+=======
+  const catalog = useMoviesCatalog();
+  const hasActiveFilters =
+    Boolean(catalog.search) ||
+    catalog.levelFilter !== "all" ||
+    catalog.activeExtraFilterCount > 0;
+>>>>>>> 79256a6 (refactor(player): modularize study player and align UI overlays)
 
   return (
     <main className="min-h-screen bg-[var(--background)] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-16 lg:pb-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-5 pb-4 sm:pb-5 border-b border-white/10">
-          <div className="min-w-0">
-            <p className="text-[var(--lime)] text-[11px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] font-medium">
-              Full Library
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">
-              Catalog
-            </h1>
-          </div>
+        <MoviesToolbar
+          search={catalog.search}
+          onSearchChange={catalog.setSearch}
+          levelFilter={catalog.levelFilter}
+          onLevelChange={catalog.handleLevelChange}
+          selectedGenre={catalog.selectedGenre}
+          onGenreChange={catalog.handleGenreChange}
+          selectedYear={catalog.selectedYear}
+          onYearChange={catalog.setSelectedYear}
+          selectedRating={catalog.selectedRating}
+          onRatingChange={catalog.setSelectedRating}
+          genreOptions={catalog.genreOptions}
+          yearOptions={catalog.yearOptions}
+          ratingOptions={catalog.ratingOptions}
+          activeExtraFilterCount={catalog.activeExtraFilterCount}
+          onResetExtraFilters={catalog.resetExtraFilters}
+        />
 
-          <div
-            ref={filterWrapRef}
-            className="relative flex items-center gap-2 w-full sm:w-auto shrink-0"
-          >
-            <div className="group/search relative flex items-center gap-2.5 h-10 sm:h-11 px-4 sm:px-5 flex-1 sm:w-72 rounded-full bg-[#14171c]/75 backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:border-white/30 focus-within:border-[#CCFF00]/70 focus-within:ring-1 focus-within:ring-[#CCFF00]/40">
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4 shrink-0 text-white/55 transition-colors duration-200 group-focus-within/search:text-[#CCFF00]"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
+        <MoviesGrid
+          movies={catalog.displayedMovies}
+          loading={catalog.loading}
+          loadingMore={catalog.loadingMore}
+          hasMore={catalog.hasMore}
+          error={catalog.error}
+          search={catalog.search}
+          hasActiveFilters={hasActiveFilters}
+          loadMoreRef={catalog.loadMoreRef}
+          onRetry={catalog.retry}
+          onResetAll={catalog.resetAllFilters}
+        />
 
-              <input
-                ref={inputRef}
-                type="text"
-                placeholder="Search titles..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape" && search) handleClearSearch();
-                }}
-                aria-label="Search movies"
-                className="w-full min-w-0 h-full bg-transparent text-white placeholder:text-white/35 focus:outline-none text-sm"
-              />
-
-              {search && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  aria-label="Clear search"
-                  className="shrink-0 inline-flex items-center justify-center w-6 h-6 -mr-1.5 rounded-full text-xs text-white/60 transition-all duration-200 hover:bg-white/10 hover:text-[#CCFF00] active:scale-95 cursor-pointer"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    className="w-3.5 h-3.5"
-                  >
-                    <path d="M18 6 6 18M6 6l12 12" />
-                  </svg>
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setFilterOpen((o) => !o)}
-              aria-expanded={filterOpen}
-              aria-label="Filters"
-              className={`shrink-0 inline-flex items-center justify-center gap-2 h-10 w-10 sm:w-auto sm:h-11 rounded-full sm:px-4 text-[11px] sm:text-xs font-semibold uppercase tracking-wider border transition-all duration-200 cursor-pointer ${
-                filterOpen || activeExtraFilterCount > 0
-                  ? "bg-[#CCFF00]/15 text-[#CCFF00] border-[#CCFF00]/60 ring-1 ring-[#CCFF00]/30"
-                  : "bg-[#14171c]/70 backdrop-blur-md text-white/80 border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/30 hover:text-white"
-              }`}
-            >
-              {activeExtraFilterCount > 0 ? (
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#CCFF00] text-[#0c0e11] text-[10px] font-bold leading-none">
-                  {activeExtraFilterCount}
-                </span>
-              ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-3.5 h-3.5"
-                >
-                  <path d="M3 6h18M7 12h10M10 18h4" />
-                </svg>
-              )}
-              <span className="hidden sm:inline">Filters</span>
-            </button>
-
-            {filterOpen && (
-              <div className="absolute right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-2xl border border-white/15 bg-[#12151a]/95 backdrop-blur-xl p-4 shadow-[0_16px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-3.5">
-                <GlassSelect
-                  id="tmdb-genre"
-                  label="Genre"
-                  value={selectedGenre}
-                  options={genreOptions}
-                  onChange={handleGenreChange}
-                />
-
-                <GlassSelect
-                  id="tmdb-year"
-                  label="Year"
-                  value={selectedYear}
-                  options={yearOptions}
-                  onChange={setSelectedYear}
-                />
-
-                <GlassSelect
-                  id="tmdb-rating"
-                  label="Rating"
-                  value={selectedRating}
-                  options={ratingOptions}
-                  onChange={setSelectedRating}
-                />
-
-                <div className="flex items-center justify-between pt-2.5 border-t border-white/10">
-                  <button
-                    type="button"
-                    onClick={resetExtraFilters}
-                    className="text-xs font-medium text-white/65 hover:text-[#CCFF00] transition-colors cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilterOpen(false)}
-                    className="rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-[var(--lime)] text-[#0c0e11] shadow-[0_0_16px_rgba(204,255,0,0.2)] transition hover:brightness-105 active:scale-[0.98] cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 mt-5 sm:mt-6 mb-6 sm:mb-7">
-          {LEVEL_FILTERS.map((item) => {
-            const active = levelFilter === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => handleLevelChange(item.key)}
-                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider border transition-all duration-200 cursor-pointer ${
-                  active
-                    ? "bg-[var(--lime)] text-[#0c0e11] border-[var(--lime)] shadow-[0_0_16px_rgba(204,255,0,0.22)]"
-                    : "bg-[#14171c]/70 backdrop-blur-md text-white/75 border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/30 hover:text-white"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          className={
-            displayedMovies.length === 0 && !loading ? "" : "min-h-[45vh]"
-          }
-        >
-          {error ? (
-            <div className="mt-6 rounded-2xl border border-red-500/30 bg-[#14171c]/65 backdrop-blur-xl py-10 sm:py-12 px-5 sm:px-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-              <p className="text-red-300 text-sm sm:text-base font-medium">
-                {error}
-              </p>
-              <button
-                type="button"
-                onClick={() => setReloadKey((k) => k + 1)}
-                className="mt-4 inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#0c0e11] bg-[var(--lime)] border border-[var(--lime)] transition-all duration-200 hover:brightness-105 active:scale-[0.98] cursor-pointer"
-              >
-                Retry
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5 lg:gap-6">
-                {loading
-                  ? Array.from({ length: 10 }).map((_, i) => (
-                      <CardSkeleton key={i} />
-                    ))
-                  : displayedMovies.map((movie) => (
-                      <Card key={movie.tmdb_id || movie.id} movie={movie} />
-                    ))}
-                {loadingMore &&
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <CardSkeleton key={`more-${i}`} />
-                  ))}
-              </div>
-
-              {!loading && hasMore && !search.trim() && (
-                <div ref={loadMoreRef} className="h-6" />
-              )}
-
-              {!loading && displayedMovies.length === 0 && (
-                <div className="mt-4 rounded-2xl border border-white/10 bg-[#14171c]/65 backdrop-blur-xl py-7 sm:py-9 px-5 sm:px-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                  <p className="text-white/85 text-sm sm:text-base font-medium">
-                    No matching titles found
-                  </p>
-                  <p className="text-white/50 text-xs sm:text-sm mt-1">
-                    {search.trim()
-                      ? `No results for "${search.trim()}". Try another keyword or request it.`
-                      : "No movies match these filters. Request it to add it."}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                    <Link
-                      href="/requests"
-                      prefetch
-                      className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#0c0e11] bg-[var(--lime)] border border-[var(--lime)] transition-all duration-200 hover:brightness-105 active:scale-[0.98]"
-                    >
-                      <span aria-hidden="true">+</span>
-                      <span>Request a Movie</span>
-                    </Link>
-
-                    {(search ||
-                      levelFilter !== "all" ||
-                      activeExtraFilterCount > 0) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearch("");
-                          handleLevelChange("all");
-                          resetExtraFilters();
-                        }}
-                        className="inline-flex items-center rounded-full px-5 py-2 text-xs font-medium uppercase tracking-wider text-white/90 bg-white/5 border border-white/20 transition-all duration-200 hover:border-white/40 hover:bg-white/10 active:scale-[0.98] cursor-pointer"
-                      >
-                        Reset Filters
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        {(loading || displayedMovies.length > 0) && (
+        {(catalog.loading || catalog.displayedMovies.length > 0) && (
           <div className="flex justify-center mt-12 sm:mt-14 lg:mt-16">
             <Link
               href="/requests"
               prefetch
-              className="group w-full max-w-[260px] sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2 rounded-full px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-wider text-white/90 bg-[#14171c]/70 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:bg-[var(--lime)] hover:text-[#0c0e11] hover:border-[var(--lime)] hover:shadow-[0_0_22px_rgba(204,255,0,0.3)] active:scale-[0.98]"
+              className="group w-full max-w-[260px] sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2 rounded-full px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-wider text-white/90 bg-[var(--surface)]/70 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:bg-[var(--lime)] hover:text-[var(--lime-ink)] hover:border-[var(--lime)] hover:shadow-[0_0_22px_var(--lime-shadow)] active:scale-[0.98]"
             >
               <svg
                 viewBox="0 0 24 24"

@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { mapWithConcurrency, pickBestTrailer } from "@/lib/trailers";
 import ReelsFeed from "./ReelsFeed";
 
 export const metadata = {
@@ -19,14 +20,7 @@ async function getMovieWithTrailer(dbMovie, apiKey) {
     if (!res.ok) return null;
     const movie = await res.json();
 
-    const videos = movie?.videos?.results || [];
-    const trailer =
-      videos.find(
-        (v) => v.site === "YouTube" && v.type === "Trailer" && v.official,
-      ) ||
-      videos.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
-      videos.find((v) => v.site === "YouTube" && v.type === "Teaser");
-
+    const trailer = pickBestTrailer(movie?.videos?.results || []);
     if (!trailer?.key) return null;
 
     return {
@@ -64,8 +58,8 @@ export default async function TrailersPage() {
 
   if (error || !dbMovies?.length) return <ReelsFeed items={[]} />;
 
-  const results = await Promise.all(
-    dbMovies.map((m) => getMovieWithTrailer(m, apiKey)),
+  const results = await mapWithConcurrency(dbMovies, 6, (m) =>
+    getMovieWithTrailer(m, apiKey),
   );
 
   return <ReelsFeed items={results.filter(Boolean)} />;

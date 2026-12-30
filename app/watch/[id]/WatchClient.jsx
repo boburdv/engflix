@@ -2,33 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import LevelBadge from "@/app/components/LevelBadge";
-
-function splitMovieTitle(title = "") {
-  const clean = title.trim();
-  if (!clean) return { first: "", second: "", breakLine: false };
-
-  const colonIdx = clean.indexOf(":");
-  if (colonIdx !== -1) {
-    const first = clean.slice(0, colonIdx + 1).trim();
-    const second = clean.slice(colonIdx + 1).trim();
-    return { first, second, breakLine: Boolean(second) };
-  }
-
-  const words = clean.split(/\s+/);
-  if (words.length <= 2) {
-    return { first: clean, second: "", breakLine: false };
-  }
-
-  return {
-    first: words.slice(0, 2).join(" "),
-    second: words.slice(2).join(" "),
-    breakLine: false,
-  };
-}
-
+import StudyPlayer from "@/app/components/StudyPlayer";
+import TrailerModal from "@/app/components/TrailerModal";
+import { splitMovieTitle } from "@/lib/playerUtils";
 export default function WatchClient() {
   const params = useParams();
   const id = String(params?.id || "").split("-")[0];
@@ -36,18 +15,27 @@ export default function WatchClient() {
   const [cast, setCast] = useState([]);
   const [trailer, setTrailer] = useState(null);
   const [openTrailer, setOpenTrailer] = useState(false);
-  const [driveId, setDriveId] = useState(null);
+  const [openPlayer, setOpenPlayer] = useState(false);
+  const [videoUrl, setVideoUrl] = useState(null);
+  const [subtitleUrl, setSubtitleUrl] = useState(null);
   const [level, setLevel] = useState(null);
-  const [driveLoading, setDriveLoading] = useState(true);
+  const [videoLoading, setVideoLoading] = useState(true);
+  const [overviewExpanded, setOverviewExpanded] = useState(false);
 
   const API = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
+  // TMDB va Supabase'dan film ma'lumotlarini yuklash
   useEffect(() => {
     if (!id) return;
     let active = true;
 
     const fetchAll = async () => {
-      setDriveLoading(true);
+      setVideoLoading(true);
+      setOverviewExpanded(false);
+      setVideoUrl(null);
+      setSubtitleUrl(null);
+      setLevel(null);
+
       try {
         const [m, c, v, supaRes] = await Promise.all([
           fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${API}`).then(
@@ -61,8 +49,13 @@ export default function WatchClient() {
           ).then((r) => r.json()),
           supabase
             .from("movies")
+<<<<<<< HEAD
             .select("drive_id, level")
             .eq("tmdb_id", id)
+=======
+            .select("video_url, subtitle_url, level")
+            .eq("tmdb_id", Number(id))
+>>>>>>> 79256a6 (refactor(player): modularize study player and align UI overlays)
             .maybeSingle(),
         ]);
 
@@ -70,25 +63,27 @@ export default function WatchClient() {
         setMovie(m);
         setCast((c.cast || []).slice(0, 7));
         const t = (v.results || []).find((x) => x.type === "Trailer");
-        if (t) setTrailer(t.key);
+        setTrailer(t ? t.key : null);
+
         if (supaRes?.data) {
-          setDriveId(supaRes.data.drive_id);
-          setLevel(supaRes.data.level);
+          setVideoUrl(supaRes.data.video_url || null);
+          setSubtitleUrl(supaRes.data.subtitle_url || null);
+          setLevel(supaRes.data.level || null);
         }
       } catch (err) {
         console.error("Fetch error:", err);
       } finally {
-        if (active) setDriveLoading(false);
+        if (active) setVideoLoading(false);
       }
     };
 
     fetchAll();
-
     return () => {
       active = false;
     };
   }, [id, API]);
 
+  // Treyler modalini Esc bilan yopish
   useEffect(() => {
     if (!openTrailer) return;
     const onKeyDown = (e) => {
@@ -98,15 +93,18 @@ export default function WatchClient() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openTrailer]);
 
-  if (!movie)
+  if (!movie) {
     return (
       <div className="relative min-h-[100svh] w-full flex items-center justify-center bg-[var(--background)] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-white/[0.02] animate-pulse" />
         <div className="relative z-10 w-8 h-8 border-4 border-[var(--lime)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
+  }
 
   const { first, second } = splitMovieTitle(movie.title);
+  const posterBackdrop = movie.backdrop_path
+    ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
+    : undefined;
 
   return (
     <div className="relative text-[var(--white)] overflow-hidden min-h-[100svh] flex flex-col justify-between">
@@ -127,7 +125,7 @@ export default function WatchClient() {
           />
           <div className="flex flex-col gap-3.5 sm:gap-5 text-left w-full">
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.12] text-balance">
-              <span className="text-white">{first}</span>
+              <span className="text-[var(--white)]">{first}</span>
               {second && (
                 <>
                   {" "}
@@ -176,27 +174,41 @@ export default function WatchClient() {
               </div>
             </div>
 
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-white/85 line-clamp-4 sm:line-clamp-none text-pretty">
-              {movie.overview}
-            </p>
+            <div className="max-w-xl">
+              <p
+                className={`text-sm sm:text-base leading-relaxed text-white/85 text-pretty ${
+                  overviewExpanded ? "" : "line-clamp-4 sm:line-clamp-none"
+                }`}
+              >
+                {movie.overview}
+              </p>
+              {movie.overview && movie.overview.length > 180 && (
+                <button
+                  type="button"
+                  onClick={() => setOverviewExpanded((v) => !v)}
+                  className="sm:hidden mt-1.5 text-xs font-medium text-[var(--lime)] hover:underline cursor-pointer"
+                >
+                  {overviewExpanded ? "Show less" : "Read more"}
+                </button>
+              )}
+            </div>
 
             <div className="flex flex-row flex-wrap items-center justify-start gap-2.5 sm:gap-4 pt-1">
-              {driveId ? (
-                <a
-                  href={`https://drive.google.com/file/d/${driveId}/preview`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-semibold tracking-wide text-[#0c0e11] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_22px_rgba(204,255,0,0.28)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(204,255,0,0.45)] active:scale-[0.98]"
+              {videoUrl ? (
+                <button
+                  type="button"
+                  onClick={() => setOpenPlayer(true)}
+                  className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-semibold tracking-wide text-[var(--background)] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_22px_var(--lime-shadow)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 >
                   <img
                     src="/play-icon.svg"
                     className="w-4 h-4 invert transition-transform duration-200 group-hover:translate-x-0.5"
                     alt="Play"
                   />
-                  WATCH MOVIE
-                </a>
+                  PLAY NOW
+                </button>
               ) : (
-                driveLoading && (
+                videoLoading && (
                   <div className="h-[42px] w-[165px] rounded-full bg-white/10 animate-pulse" />
                 )
               )}
@@ -205,7 +217,7 @@ export default function WatchClient() {
                 <button
                   type="button"
                   onClick={() => setOpenTrailer(true)}
-                  className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-medium text-white/90 bg-[#14171c]/65 backdrop-blur-md border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-white/45 hover:bg-white/10 active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-medium text-white/90 bg-[var(--background)] border border-white/20 transition-all duration-200 hover:bg-white/10 active:scale-[0.98] cursor-pointer"
                 >
                   <img src="/play-icon.svg" className="w-4 h-4" alt="Play" />
                   TRAILER
@@ -218,7 +230,7 @@ export default function WatchClient() {
         {cast.length > 0 && (
           <div className="mt-8 sm:mt-10 pt-5 border-t border-white/10">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-xs uppercase tracking-widest text-white/50">
+              <p className="text-xs uppercase tracking-widest text-[var(--second-dark)]">
                 Cast
               </p>
               <Link
@@ -245,7 +257,7 @@ export default function WatchClient() {
                     <p className="text-xs sm:text-sm text-white/90 font-medium line-clamp-1">
                       {a.name}
                     </p>
-                    <p className="text-[11px] text-white/50 line-clamp-1">
+                    <p className="text-[11px] text-[var(--second-dark)] line-clamp-1">
                       {a.character?.split(/\s+/).slice(0, 2).join(" ")}
                     </p>
                   </div>
@@ -256,30 +268,22 @@ export default function WatchClient() {
         )}
       </div>
 
+      {openPlayer && videoUrl && (
+        <StudyPlayer
+          movieTitle={movie.title}
+          posterBackdrop={posterBackdrop}
+          videoUrl={videoUrl}
+          subtitleUrl={subtitleUrl}
+          level={level}
+          onClose={() => setOpenPlayer(false)}
+        />
+      )}
+
       {openTrailer && (
-        <div
-          onClick={() => setOpenTrailer(false)}
-          className="fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center z-50 px-3 sm:px-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[900px]"
-          >
-            <button
-              type="button"
-              onClick={() => setOpenTrailer(false)}
-              aria-label="Close trailer"
-              className="mb-2 ml-auto flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm transition active:scale-95"
-            >
-              ✕
-            </button>
-            <iframe
-              src={`https://www.youtube.com/embed/${trailer}`}
-              className="w-full aspect-video rounded-xl border border-white/10"
-              allowFullScreen
-            />
-          </div>
-        </div>
+        <TrailerModal
+          trailerKey={trailer}
+          onClose={() => setOpenTrailer(false)}
+        />
       )}
     </div>
   );

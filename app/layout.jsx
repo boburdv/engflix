@@ -1,11 +1,14 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import BottomNav from "./components/BottomNav";
-import Snowfall from "./components/Snowfall";
+import Header from "@/app/components/Header";
+import Footer from "@/app/components/Footer";
+import BottomNav from "@/app/components/BottomNav";
+import Snowfall from "@/app/components/Snowfall";
 
 const SITE_URL = "https://engflix.uz";
+const SITE_TITLE = "ENGFLIX — Watch English Movies to Learn English";
+const SITE_DESCRIPTION =
+  "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,33 +23,25 @@ const geistMono = Geist_Mono({
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ENGFLIX — Watch English Movies to Learn English",
+    default: SITE_TITLE,
     template: "%s | ENGFLIX",
   },
-  description:
-    "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.",
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     siteName: "ENGFLIX",
-    title: "ENGFLIX — Watch English Movies to Learn English",
-    description:
-      "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: "/",
-    images: [
-      {
-        url: "/engflix-logo.png",
-        alt: "ENGFLIX",
-      },
-    ],
+    images: [{ url: "/engflix-logo.png", alt: "ENGFLIX" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ENGFLIX — Watch English Movies to Learn English",
-    description:
-      "Watch curated HD movies in original English with subtitles — ingliz tilidagi filmlar subtitr bilan.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ["/engflix-logo.png"],
   },
   robots: {
@@ -66,7 +61,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--lime)] selection:text-[#0c0e11]`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--lime)] selection:text-[var(--lime-ink)]`}
       >
         <script
           type="application/ld+json"
