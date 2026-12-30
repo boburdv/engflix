@@ -1,330 +1,250 @@
-// app/components/PlayerControls.jsx
 "use client";
 
-import { SPEEDS, formatTime } from "@/lib/playerUtils";
+import { useEffect, useRef, useState } from "react";
+import { formatTime } from "@/lib/playerUtils";
 
-function ShortcutIcon({ keyId }) {
-  switch (keyId) {
-    case "play":
-      return (
-        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current">
-          <path d="M8 5.5v13l11-6.5L8 5.5Z" />
-        </svg>
-      );
-    case "back":
-      return (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          className="w-3.5 h-3.5"
-        >
-          <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
-        </svg>
-      );
-    case "forward":
-      return (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          className="w-3.5 h-3.5"
-        >
-          <path d="M13 17l5-5-5-5M6 17l5-5-5-5" />
-        </svg>
-      );
-    case "mute":
-      return (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          className="w-3.5 h-3.5"
-        >
-          <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-        </svg>
-      );
-    default:
-      return <span className="text-[10px] font-bold leading-none">CC</span>;
-  }
-}
+const SPEED_OPTIONS = [0.5, 1, 1.5, 2];
 
 export default function PlayerControls({
-  visible,
   isPlaying,
   currentTime,
   duration,
-  bufferedEnd,
+  buffered,
   volume,
   isMuted,
   playbackRate,
-  ccEnabled,
+  showControls,
+  showSubtitles,
   hasSubtitles,
-  speedMenuOpen,
-  showHelp,
-  hoverTime,
-  hoverX,
-  shortcuts,
-  speedWrapRef,
-  helpWrapRef,
   onTogglePlay,
+  onSeekTo,
+  onChangeVolume,
   onToggleMute,
-  onVolumeChange,
-  onSeekInput,
-  onSeekHover,
-  onToggleSpeedMenu,
-  onSpeedChange,
+  onSelectRate,
   onToggleSubtitles,
-  onToggleHelpMenu,
 }) {
-  const progressPct =
-    duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const bufferedPct =
-    duration > 0 ? Math.min(100, (bufferedEnd / duration) * 100) : 0;
-  const volumePct = isMuted ? 0 : Math.min(100, Math.max(0, volume * 100));
+  const [speedOpen, setSpeedOpen] = useState(false);
+  const [volHover, setVolHover] = useState(false);
+  const speedRef = useRef(null);
+
+  const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
+  const volPct = isMuted ? 0 : Math.round(volume * 100);
+
+  useEffect(() => {
+    if (!speedOpen) return;
+    const onDocClick = (e) => {
+      if (speedRef.current && !speedRef.current.contains(e.target)) {
+        setSpeedOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDocClick);
+    return () => document.removeEventListener("pointerdown", onDocClick);
+  }, [speedOpen]);
+
+  useEffect(() => {
+    if (!showControls) {
+      setSpeedOpen(false);
+      setVolHover(false);
+    }
+  }, [showControls]);
 
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`fixed inset-x-0 bottom-0 z-30 px-3 sm:px-6 pb-[max(env(safe-area-inset-bottom),0.625rem)] sm:pb-4 pt-9 bg-gradient-to-t from-black/90 via-black/50 to-transparent transition-all duration-200 ${
-        visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-2 pointer-events-none"
+      className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-9 pb-[max(0.65rem,env(safe-area-inset-bottom))] px-3 sm:px-6 transition-opacity duration-300 ${
+        showControls ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
-      <div
-        onMouseMove={(e) => {
-          if (!duration) return;
-          const rect = e.currentTarget.getBoundingClientRect();
-          const ratio = Math.max(
-            0,
-            Math.min(1, (e.clientX - rect.left) / rect.width),
-          );
-          onSeekHover(ratio * duration, e.clientX - rect.left);
-        }}
-        onMouseLeave={() => onSeekHover(null, 0)}
-        className="group/bar relative h-5 flex items-center cursor-pointer mb-1 touch-none"
-      >
-        {hoverTime !== null && duration > 0 && (
+      {/* Progress slider */}
+      <div className="group/seek relative mb-2 flex items-center h-4 sm:h-5 cursor-pointer touch-none">
+        <div className="relative w-full h-1 group-hover/seek:h-1.5 rounded-full bg-[var(--border-subtle)] transition-all">
           <div
-            style={{ left: `${hoverX}px` }}
-            className="hidden sm:block pointer-events-none absolute -top-7 -translate-x-1/2 rounded-full bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--lime)]"
-          >
-            {formatTime(hoverTime)}
-          </div>
-        )}
-        <div className="relative w-full h-[3px] group-hover/bar:h-[4px] rounded-full bg-white/20 transition-all duration-150">
-          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-white/30"
             style={{ width: `${bufferedPct}%` }}
-            className="absolute inset-y-0 left-0 rounded-full bg-white/35"
           />
           <div
+            className="absolute inset-y-0 left-0 rounded-full bg-[var(--lime)]"
             style={{ width: `${progressPct}%` }}
-            className="relative h-full rounded-full bg-[var(--lime)]"
-          >
-            <span className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime-shadow)] scale-100 sm:scale-0 sm:group-hover/bar:scale-100 transition-transform duration-150" />
-          </div>
+          />
         </div>
+
+        <span
+          style={{ left: `${progressPct}%` }}
+          className="pointer-events-none absolute -translate-x-1/2 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime-shadow)] transition-transform group-hover/seek:scale-110"
+        />
+
         <input
           type="range"
           min={0}
           max={duration || 0}
           step={0.1}
           value={currentTime}
-          aria-label="Seek timeline"
-          onChange={(e) => onSeekInput(Number(e.target.value))}
+          onChange={(e) => onSeekTo(Number(e.target.value))}
+          aria-label="Seek"
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
         />
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-white">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      {/* Controls row */}
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          {/* Play / Pause */}
           <button
             type="button"
             onClick={onTogglePlay}
             aria-label={isPlaying ? "Pause" : "Play"}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-black/55 backdrop-blur-md border border-white/15 hover:border-[var(--lime-border)] hover:text-[var(--lime)] active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
+            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--lime)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer shrink-0"
           >
             {isPlaying ? (
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current">
-                <path d="M6.5 5h3.5v14H6.5zm7.5 0h3.5v14H14z" />
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current"
+              >
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
               </svg>
             ) : (
               <svg
                 viewBox="0 0 24 24"
-                className="w-3.5 h-3.5 fill-current ml-0.5"
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current translate-x-0.5"
               >
-                <path d="M8 5.5v13l11-6.5L8 5.5Z" />
+                <path d="M6 4.5v15l13-7.5-13-7.5z" />
               </svg>
             )}
           </button>
 
-          <div className="group/vol flex items-center overflow-visible shrink-0">
+          {/* Volume */}
+          <div
+            onMouseEnter={() => setVolHover(true)}
+            onMouseLeave={() => setVolHover(false)}
+            className="flex items-center gap-1"
+          >
             <button
               type="button"
               onClick={onToggleMute}
-              aria-label={isMuted ? "Unmute" : "Mute"}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-black/55 backdrop-blur-md border border-white/15 text-white hover:border-[var(--lime-border)] hover:text-[var(--lime)] active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
+              aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer shrink-0"
             >
               {isMuted || volume === 0 ? (
                 <svg
                   viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
+                  className="w-4 h-4 sm:w-5 sm:h-5 fill-none stroke-current"
                   strokeWidth="2"
-                  className="w-3.5 h-3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
-                  <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-                  <path d="m23 9-6 6M17 9l6 6" />
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
                 </svg>
               ) : (
                 <svg
                   viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
+                  className="w-4 h-4 sm:w-5 sm:h-5 fill-none stroke-current"
                   strokeWidth="2"
-                  className="w-3.5 h-3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
-                  <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                  <path d="M11 5L6 9H2v6h4l5 4V5z" />
                   <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                 </svg>
               )}
             </button>
-            <div className="hidden sm:flex items-center overflow-visible max-w-0 opacity-0 group-hover/vol:max-w-[76px] group-hover/vol:opacity-100 group-hover/vol:ml-2 group-hover/vol:mr-1 transition-all duration-300 ease-out">
-              <div className="relative w-16 h-5 flex items-center overflow-visible cursor-pointer">
-                <div className="relative w-full h-[3px] rounded-full bg-white/20 overflow-visible">
-                  <div
-                    style={{ width: `${volumePct}%` }}
-                    className="relative h-full rounded-full bg-[var(--lime)] overflow-visible"
-                  >
-                    <span className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime-shadow)]" />
-                  </div>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.02}
-                  value={isMuted ? 0 : volume}
-                  aria-label="Volume"
-                  onChange={(e) => onVolumeChange(Number(e.target.value))}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+
+            <div
+              className={`hidden sm:flex relative items-center h-5 overflow-visible transition-all duration-200 ${
+                volHover
+                  ? "w-20 opacity-100 pr-1.5"
+                  : "w-0 opacity-0 pointer-events-none"
+              }`}
+            >
+              <div className="relative w-full h-1 rounded-full bg-[var(--border-subtle)]">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-[var(--lime)]"
+                  style={{ width: `${volPct}%` }}
                 />
               </div>
+              <span
+                style={{ left: `${volPct}%` }}
+                className="pointer-events-none absolute -translate-x-1/2 w-3 h-3 rounded-full bg-[var(--lime)] shadow-[0_0_8px_var(--lime-shadow)]"
+              />
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.02}
+                value={isMuted ? 0 : volume}
+                onChange={(e) => onChangeVolume(Number(e.target.value))}
+                aria-label="Volume"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
             </div>
           </div>
 
-          <span className="text-[11px] sm:text-xs tabular-nums text-white/90 ml-0.5 truncate">
-            {formatTime(currentTime)}
-            <span className="text-white/40 mx-1">/</span>
-            <span className="text-white/55">{formatTime(duration)}</span>
+          <span className="text-[11px] sm:text-xs text-[var(--muted)] tabular-nums select-none whitespace-nowrap">
+            <span className="text-[var(--foreground)]">
+              {formatTime(currentTime)}
+            </span>{" "}
+            / {formatTime(duration)}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div ref={speedWrapRef} className="relative">
+          {/* Speed popover */}
+          <div ref={speedRef} className="relative">
+            {speedOpen && (
+              <div className="absolute bottom-11 right-0 z-40 w-24 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-1 shadow-2xl">
+                {SPEED_OPTIONS.map((rate) => {
+                  const active = playbackRate === rate;
+                  return (
+                    <button
+                      key={rate}
+                      type="button"
+                      onClick={() => {
+                        onSelectRate?.(rate);
+                        setSpeedOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium tabular-nums transition cursor-pointer ${
+                        active
+                          ? "bg-[var(--lime-soft)] text-[var(--lime)]"
+                          : "text-[var(--foreground)] hover:bg-[var(--surface)]"
+                      }`}
+                    >
+                      <span>{rate}x</span>
+                      {active && <span>•</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <button
               type="button"
-              onClick={onToggleSpeedMenu}
-              className={`h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold tabular-nums border transition-all duration-200 active:scale-95 cursor-pointer ${
-                playbackRate !== 1 || speedMenuOpen
-                  ? "bg-[var(--lime-soft)] text-[var(--lime)] border-[var(--lime-border)]"
-                  : "bg-black/55 backdrop-blur-md text-white border-white/15 hover:border-[var(--lime-border)] hover:text-[var(--lime)]"
-              }`}
+              onClick={() => setSpeedOpen((v) => !v)}
+              aria-label="Playback speed"
+              className="h-7 sm:h-8 min-w-[2.75rem] sm:min-w-[3.25rem] px-2 sm:px-2.5 rounded-full text-[11px] sm:text-xs font-semibold tabular-nums text-[var(--foreground)] bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer"
             >
               {playbackRate}x
             </button>
-            {speedMenuOpen && (
-              <div className="absolute right-0 bottom-full mb-3 w-24 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-1 shadow-[0_14px_34px_rgba(0,0,0,0.8)] z-40">
-                {SPEEDS.map((rate) => (
-                  <button
-                    key={rate}
-                    type="button"
-                    onClick={() => onSpeedChange(rate)}
-                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${
-                      playbackRate === rate
-                        ? "bg-[var(--lime-soft)] text-[var(--lime)] font-semibold"
-                        : "text-white/85 hover:bg-white/10"
-                    }`}
-                  >
-                    <span className="tabular-nums">{rate}x</span>
-                    {playbackRate === rate && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--lime)]" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
+          {/* Subtitles CC */}
           {hasSubtitles && (
             <button
               type="button"
               onClick={onToggleSubtitles}
               aria-label="Toggle subtitles"
-              title="Subtitles (C)"
-              className={`h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-bold border transition-all duration-200 active:scale-95 cursor-pointer ${
-                ccEnabled
-                  ? "bg-[var(--lime)] text-[var(--lime-ink)] border-[var(--lime)] shadow-[0_4px_15px_var(--lime-shadow)]"
-                  : "bg-black/55 backdrop-blur-md text-white/80 border-white/15 hover:border-[var(--lime-border)] hover:text-[var(--lime)]"
+              className={`h-7 sm:h-8 px-2 sm:px-2.5 rounded-full text-[11px] sm:text-xs font-bold tracking-wider transition active:scale-95 cursor-pointer ${
+                showSubtitles
+                  ? "bg-[var(--lime)] text-[var(--lime-ink)]"
+                  : "bg-[var(--surface-elevated)]/90 text-[var(--muted)] border border-[var(--border-subtle)] hover:text-[var(--foreground)]"
               }`}
             >
               CC
             </button>
           )}
-
-          <div ref={helpWrapRef} className="relative">
-            <button
-              type="button"
-              onClick={onToggleHelpMenu}
-              aria-label="Help"
-              title="Controls"
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs font-bold border transition-all duration-200 active:scale-95 cursor-pointer ${
-                showHelp
-                  ? "bg-[var(--lime)] text-[var(--lime-ink)] border-[var(--lime)] shadow-[0_4px_15px_var(--lime-shadow)]"
-                  : "bg-black/55 backdrop-blur-md text-white/90 border-white/15 hover:border-[var(--lime-border)] hover:text-[var(--lime)]"
-              }`}
-            >
-              ?
-            </button>
-
-            {showHelp && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-[calc(env(safe-area-inset-bottom)+3.85rem)] sm:bottom-full sm:right-0 sm:mb-3 w-auto sm:w-68 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.85)] text-xs text-white z-40"
-              >
-                <p className="px-2 pb-1.5 text-[10px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)]">
-                  Controls
-                </p>
-                <div className="mt-1 space-y-0.5">
-                  {shortcuts.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={item.action}
-                      className="w-full flex items-center justify-between gap-2.5 px-2 py-1.5 rounded-xl hover:bg-white/10 transition cursor-pointer text-left"
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span className="w-6 h-6 rounded-full bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--lime)] flex items-center justify-center shrink-0">
-                          <ShortcutIcon keyId={item.keyId} />
-                        </span>
-                        <span className="text-white font-medium truncate">
-                          {item.label}
-                        </span>
-                      </span>
-                      <span className="hidden sm:inline text-[11px] font-semibold text-[var(--lime)] shrink-0">
-                        {item.hint}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

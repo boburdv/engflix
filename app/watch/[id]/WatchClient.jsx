@@ -5,9 +5,67 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import LevelBadge from "@/app/components/LevelBadge";
-import StudyPlayer from "@/app/components/StudyPlayer";
 import TrailerModal from "@/app/components/TrailerModal";
-import { splitMovieTitle } from "@/lib/playerUtils";
+import StudyPlayer from "@/app/components/StudyPlayer";
+
+function splitMovieTitle(title = "") {
+  const clean = title.trim();
+  if (!clean) return { first: "", second: "" };
+
+  const colonIdx = clean.indexOf(":");
+  if (colonIdx !== -1) {
+    return {
+      first: clean.slice(0, colonIdx + 1).trim(),
+      second: clean.slice(colonIdx + 1).trim(),
+    };
+  }
+
+  const words = clean.split(/\s+/);
+  if (words.length <= 2) return { first: clean, second: "" };
+
+  return {
+    first: words.slice(0, 2).join(" "),
+    second: words.slice(2).join(" "),
+  };
+}
+
+function getAgeRating(movie) {
+  if (!movie) return null;
+  const cert =
+    movie.release_dates?.results
+      ?.find((r) => r.iso_3166_1 === "US")
+      ?.release_dates?.find((d) => d.certification)?.certification ||
+    movie.release_dates?.results
+      ?.flatMap((r) => r.release_dates || [])
+      ?.find((d) => d.certification)?.certification ||
+    null;
+
+  if (cert) {
+    const map = {
+      G: "0+",
+      "TV-G": "0+",
+      PG: "7+",
+      "TV-PG": "7+",
+      "PG-13": "13+",
+      "TV-14": "14+",
+      R: "18+",
+      "NC-17": "18+",
+      "TV-MA": "18+",
+      X: "18+",
+    };
+    const key = cert.toUpperCase().trim();
+    if (map[key]) return map[key];
+    return cert.endsWith("+") ? cert : `${cert}+`;
+  }
+
+  return movie.adult ? "18+" : null;
+}
+
+function isMatureRating(rating, isAdult) {
+  if (isAdult) return true;
+  return rating === "18+";
+}
+
 export default function WatchClient() {
   const params = useParams();
   const id = String(params?.id || "").split("-")[0];
@@ -15,32 +73,32 @@ export default function WatchClient() {
   const [cast, setCast] = useState([]);
   const [trailer, setTrailer] = useState(null);
   const [openTrailer, setOpenTrailer] = useState(false);
-  const [openPlayer, setOpenPlayer] = useState(false);
+  const [level, setLevel] = useState(null);
   const [videoUrl, setVideoUrl] = useState(null);
   const [subtitleUrl, setSubtitleUrl] = useState(null);
-  const [level, setLevel] = useState(null);
-  const [videoLoading, setVideoLoading] = useState(true);
+  const [openPlayer, setOpenPlayer] = useState(false);
+  const [showAgeModal, setShowAgeModal] = useState(false);
   const [overviewExpanded, setOverviewExpanded] = useState(false);
 
   const API = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
-  // TMDB va Supabase'dan film ma'lumotlarini yuklash
   useEffect(() => {
     if (!id) return;
     let active = true;
 
     const fetchAll = async () => {
-      setVideoLoading(true);
       setOverviewExpanded(false);
+      setLevel(null);
       setVideoUrl(null);
       setSubtitleUrl(null);
-      setLevel(null);
+      setOpenPlayer(false);
+      setShowAgeModal(false);
 
       try {
         const [m, c, v, supaRes] = await Promise.all([
-          fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${API}`).then(
-            (r) => r.json(),
-          ),
+          fetch(
+            `https://api.themoviedb.org/3/movie/${id}?api_key=${API}&append_to_response=release_dates`,
+          ).then((r) => r.json()),
           fetch(
             `https://api.themoviedb.org/3/movie/${id}/credits?api_key=${API}`,
           ).then((r) => r.json()),
@@ -49,7 +107,7 @@ export default function WatchClient() {
           ).then((r) => r.json()),
           supabase
             .from("movies")
-            .select("video_url, subtitle_url, level")
+            .select("level, video_url, subtitle_url")
             .eq("tmdb_id", Number(id))
             .maybeSingle(),
         ]);
@@ -61,14 +119,12 @@ export default function WatchClient() {
         setTrailer(t ? t.key : null);
 
         if (supaRes?.data) {
+          setLevel(supaRes.data.level || null);
           setVideoUrl(supaRes.data.video_url || null);
           setSubtitleUrl(supaRes.data.subtitle_url || null);
-          setLevel(supaRes.data.level || null);
         }
       } catch (err) {
         console.error("Fetch error:", err);
-      } finally {
-        if (active) setVideoLoading(false);
       }
     };
 
@@ -78,15 +134,17 @@ export default function WatchClient() {
     };
   }, [id, API]);
 
-  // Treyler modalini Esc bilan yopish
   useEffect(() => {
-    if (!openTrailer) return;
+    if (!openTrailer && !showAgeModal) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setOpenTrailer(false);
+      if (e.key === "Escape") {
+        setOpenTrailer(false);
+        setShowAgeModal(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openTrailer]);
+  }, [openTrailer, showAgeModal]);
 
   if (!movie) {
     return (
@@ -97,9 +155,30 @@ export default function WatchClient() {
   }
 
   const { first, second } = splitMovieTitle(movie.title);
-  const posterBackdrop = movie.backdrop_path
-    ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
-    : undefined;
+  const ageRating = getAgeRating(movie);
+  const mature = isMatureRating(ageRating, movie.adult);
+  const ageKey = `engflix_age_ok_${id}`;
+
+  const handlePlayClick = () => {
+    if (!videoUrl) return;
+    if (mature) {
+      const confirmed =
+        typeof window !== "undefined" && sessionStorage.getItem(ageKey) === "1";
+      if (!confirmed) {
+        setShowAgeModal(true);
+        return;
+      }
+    }
+    setOpenPlayer(true);
+  };
+
+  const handleConfirmAge = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(ageKey, "1");
+    }
+    setShowAgeModal(false);
+    setOpenPlayer(true);
+  };
 
   return (
     <div className="relative text-[var(--white)] overflow-hidden min-h-[100svh] flex flex-col justify-between">
@@ -167,6 +246,11 @@ export default function WatchClient() {
                 <img src="/star.svg" width={14} alt="Rating" />
                 {(movie.vote_average || 0).toFixed(1)}
               </div>
+              {ageRating && (
+                <span className="inline-flex items-center rounded border border-white/25 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium leading-none tracking-wide text-white/80">
+                  {ageRating}
+                </span>
+              )}
             </div>
 
             <div className="max-w-xl">
@@ -189,24 +273,19 @@ export default function WatchClient() {
             </div>
 
             <div className="flex flex-row flex-wrap items-center justify-start gap-2.5 sm:gap-4 pt-1">
-              {videoUrl ? (
-                <button
-                  type="button"
-                  onClick={() => setOpenPlayer(true)}
-                  className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-semibold tracking-wide text-[var(--background)] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_22px_var(--lime-shadow)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                >
-                  <img
-                    src="/play-icon.svg"
-                    className="w-4 h-4 invert transition-transform duration-200 group-hover:translate-x-0.5"
-                    alt="Play"
-                  />
-                  PLAY NOW
-                </button>
-              ) : (
-                videoLoading && (
-                  <div className="h-[42px] w-[165px] rounded-full bg-white/10 animate-pulse" />
-                )
-              )}
+              <button
+                type="button"
+                disabled={!videoUrl}
+                onClick={handlePlayClick}
+                className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-5 sm:px-6 py-2.5 text-sm sm:text-base font-semibold tracking-wide text-[var(--background)] bg-[var(--lime)] border border-[var(--lime)] shadow-[0_0_22px_var(--lime-shadow)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <img
+                  src="/play-icon.svg"
+                  className="w-4 h-4 invert transition-transform duration-200 group-hover:translate-x-0.5"
+                  alt="Play"
+                />
+                PLAY NOW
+              </button>
 
               {trailer && (
                 <button
@@ -263,21 +342,60 @@ export default function WatchClient() {
         )}
       </div>
 
-      {openPlayer && videoUrl && (
-        <StudyPlayer
-          movieTitle={movie.title}
-          posterBackdrop={posterBackdrop}
-          videoUrl={videoUrl}
-          subtitleUrl={subtitleUrl}
-          level={level}
-          onClose={() => setOpenPlayer(false)}
-        />
+      {showAgeModal && (
+        <div
+          onClick={() => setShowAgeModal(false)}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-xs px-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-5 sm:p-6 shadow-2xl"
+          >
+            <div className="flex items-center gap-2.5 mb-2.5">
+              <span className="inline-flex items-center rounded border border-white/25 px-1.5 py-1 text-[11px] font-medium leading-none text-white/80">
+                {ageRating || "18+"}
+              </span>
+              <h2 className="text-base sm:text-lg font-semibold text-[var(--white)]">
+                Quick heads-up
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-white/75 leading-relaxed mb-5">
+              Just so you know, this movie may have some rude words and adult
+              scenes. Continue?
+            </p>
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowAgeModal(false)}
+                className="rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-white/80 bg-[var(--surface)] border border-[var(--border-subtle)] hover:bg-white/10 transition cursor-pointer"
+              >
+                Go back
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmAge}
+                className="rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--background)] bg-[var(--lime)] hover:brightness-105 transition cursor-pointer"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {openTrailer && (
         <TrailerModal
           trailerKey={trailer}
           onClose={() => setOpenTrailer(false)}
+        />
+      )}
+
+      {openPlayer && videoUrl && (
+        <StudyPlayer
+          videoUrl={videoUrl}
+          subtitleUrl={subtitleUrl}
+          title={movie.title}
+          onClose={() => setOpenPlayer(false)}
         />
       )}
     </div>

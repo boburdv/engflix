@@ -6,7 +6,7 @@ import Hero from "@/app/components/Hero";
 import HomeMovieRow from "@/app/components/HomeMovieRow";
 import HomeGenreRow from "@/app/components/HomeGenreRow";
 
-const TRENDING_IDS = [1402, 866398, 463272, 420818, 772, 315162];
+const TRENDING_IDS = [866398, 463272, 420818, 1402, 772, 315162];
 const getMovieKey = (movie) => String(movie.tmdb_id ?? movie.id);
 
 export default function Home() {
