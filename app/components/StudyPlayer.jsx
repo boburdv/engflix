@@ -44,6 +44,12 @@ export default function StudyPlayer({
     onClose,
   });
 
+  const showCenterPlay =
+    !state.isBuffering &&
+    !state.isPlaying &&
+    !state.hoverPaused &&
+    !state.selectedWord;
+
   return (
     <div
       ref={refs.playerWrapRef}
@@ -128,7 +134,7 @@ export default function StudyPlayer({
       </div>
 
       <div
-        className={`pointer-events-none fixed top-0 inset-x-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-7 py-4 bg-gradient-to-b from-black/85 via-black/35 to-transparent transition-all duration-200 ${
+        className={`pointer-events-none fixed top-0 inset-x-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-7 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-4 bg-gradient-to-b from-black/85 via-black/35 to-transparent transition-all duration-200 ${
           state.controlsVisible
             ? "opacity-100 translate-y-0"
             : "opacity-0 -translate-y-2"
@@ -158,15 +164,17 @@ export default function StudyPlayer({
             <div className="w-9 h-9 rounded-full border-[3.5px] border-[var(--lime)] border-t-transparent animate-spin" />
           </div>
         ) : (
-          !state.isPlaying &&
-          !state.hoverPaused && (
+          showCenterPlay && (
             <button
               type="button"
               onClick={actions.togglePlay}
               aria-label="Play"
-              className="pointer-events-auto w-16 h-16 rounded-full flex items-center justify-center bg-[var(--lime)] text-[var(--lime-ink)] shadow-[0_4px_18px_rgba(0,0,0,0.45),0_0_24px_var(--lime-shadow)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center bg-[var(--lime)] text-[var(--lime-ink)] shadow-[0_4px_18px_rgba(0,0,0,0.45),0_0_24px_var(--lime-shadow)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" className="w-7 h-7 fill-current ml-0.5">
+              <svg
+                viewBox="0 0 24 24"
+                className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5"
+              >
                 <path d="M8 5.5v13l11-6.5L8 5.5Z" />
               </svg>
             </button>
@@ -188,6 +196,7 @@ export default function StudyPlayer({
           selectedWordIdx={state.selectedWordIdx}
           translation={state.translation}
           translating={state.translating}
+          controlsVisible={state.controlsVisible}
           onWordClick={actions.handleWordClick}
           onMouseEnter={actions.handleSubtitleMouseEnter}
           onMouseLeave={actions.handleSubtitleMouseLeave}

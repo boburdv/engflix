@@ -101,7 +101,7 @@ export default function PlayerControls({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`fixed inset-x-0 bottom-0 z-30 px-4 sm:px-7 pb-3.5 sm:pb-5 pt-12 bg-gradient-to-t from-black/95 via-black/55 to-transparent transition-all duration-200 ${
+      className={`fixed inset-x-0 bottom-0 z-30 px-3 sm:px-7 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 pt-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent transition-all duration-200 ${
         visible
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-2 pointer-events-none"
@@ -118,7 +118,7 @@ export default function PlayerControls({
           onSeekHover(ratio * duration, e.clientX - rect.left);
         }}
         onMouseLeave={() => onSeekHover(null, 0)}
-        className="group/bar relative h-5 flex items-center cursor-pointer mb-2"
+        className="group/bar relative h-5 flex items-center cursor-pointer mb-1.5 sm:mb-2"
       >
         {hoverTime !== null && duration > 0 && (
           <div
@@ -153,13 +153,13 @@ export default function PlayerControls({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3 text-white">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 text-white">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={onTogglePlay}
             aria-label={isPlaying ? "Pause" : "Play"}
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--surface)]/80 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--lime-border)] hover:text-[var(--lime)] active:scale-95 transition-all duration-200 cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--surface)]/80 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--lime-border)] hover:text-[var(--lime)] active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
           >
             {isPlaying ? (
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
@@ -227,19 +227,19 @@ export default function PlayerControls({
             </div>
           </div>
 
-          <span className="text-xs tabular-nums text-white/90 ml-1">
+          <span className="text-[11px] sm:text-xs tabular-nums text-white/90 ml-0.5 sm:ml-1 truncate">
             {formatTime(currentTime)}
-            <span className="text-white/40 mx-1.5">/</span>
+            <span className="text-white/40 mx-1">/</span>
             <span className="text-white/55">{formatTime(duration)}</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div ref={speedWrapRef} className="relative">
             <button
               type="button"
               onClick={onToggleSpeedMenu}
-              className={`h-9 px-3.5 rounded-full text-xs font-semibold tabular-nums border transition-all duration-200 active:scale-95 cursor-pointer ${
+              className={`h-9 px-3 sm:px-3.5 rounded-full text-xs font-semibold tabular-nums border transition-all duration-200 active:scale-95 cursor-pointer ${
                 playbackRate !== 1 || speedMenuOpen
                   ? "bg-[var(--lime-soft)] text-[var(--lime)] border-[var(--lime-border)]"
                   : "bg-[var(--surface)]/80 backdrop-blur-md text-white border-[var(--border-subtle)] hover:border-[var(--lime-border)] hover:text-[var(--lime)]"
@@ -248,7 +248,7 @@ export default function PlayerControls({
               {playbackRate}x
             </button>
             {speedMenuOpen && (
-              <div className="absolute right-0 bottom-full mb-5 w-24 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] z-40">
+              <div className="fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:absolute sm:right-0 sm:bottom-full sm:mb-5 w-24 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] z-40">
                 {SPEEDS.map((rate) => (
                   <button
                     key={rate}
@@ -276,7 +276,7 @@ export default function PlayerControls({
               onClick={onToggleSubtitles}
               aria-label="Toggle subtitles"
               title="Subtitles (C)"
-              className={`h-9 px-3.5 rounded-full text-xs font-bold border transition-all duration-200 active:scale-95 cursor-pointer ${
+              className={`h-9 px-3 sm:px-3.5 rounded-full text-xs font-bold border transition-all duration-200 active:scale-95 cursor-pointer ${
                 ccEnabled
                   ? "bg-[var(--lime)] text-[var(--lime-ink)] border-[var(--lime)] shadow-[0_4px_15px_var(--lime-shadow)]"
                   : "bg-[var(--surface)]/80 backdrop-blur-md text-white/80 border-[var(--border-subtle)] hover:border-[var(--lime-border)] hover:text-[var(--lime)]"
@@ -304,9 +304,9 @@ export default function PlayerControls({
             {showHelp && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="absolute right-0 bottom-full mb-5 w-72 rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-3 shadow-[0_18px_44px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] text-[13px] text-white z-40"
+                className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:absolute sm:inset-auto sm:right-0 sm:bottom-full sm:mb-5 sm:w-72 max-h-[68dvh] overflow-y-auto no-scrollbar rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] p-3 shadow-[0_18px_44px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] text-[13px] text-white z-40"
               >
-                <p className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)]">
+                <p className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-[var(--lime)] border-b border-[var(--border-subtle)] sticky top-0 bg-[var(--surface)]/95 z-10">
                   Controls
                 </p>
                 <div className="mt-1.5 space-y-1">
