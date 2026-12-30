@@ -49,13 +49,8 @@ export default function WatchClient() {
           ).then((r) => r.json()),
           supabase
             .from("movies")
-<<<<<<< HEAD
-            .select("drive_id, level")
-            .eq("tmdb_id", id)
-=======
             .select("video_url, subtitle_url, level")
             .eq("tmdb_id", Number(id))
->>>>>>> 79256a6 (refactor(player): modularize study player and align UI overlays)
             .maybeSingle(),
         ]);
 

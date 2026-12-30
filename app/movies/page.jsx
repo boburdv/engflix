@@ -8,7 +8,6 @@ import MoviesGrid from "@/app/components/MoviesGrid";
 import useMoviesCatalog from "@/lib/useMoviesCatalog";
 
 function MoviesContent() {
-<<<<<<< HEAD
   const searchParams = useSearchParams();
   const initialParam = searchParams.get("level") || "all";
   const initialLevel = LEVEL_FILTERS.some((f) => f.key === initialParam)
@@ -328,13 +327,11 @@ function MoviesContent() {
     setSelectedYear("all");
     setSelectedRating("all");
   };
-=======
   const catalog = useMoviesCatalog();
   const hasActiveFilters =
     Boolean(catalog.search) ||
     catalog.levelFilter !== "all" ||
     catalog.activeExtraFilterCount > 0;
->>>>>>> 79256a6 (refactor(player): modularize study player and align UI overlays)
 
   return (
     <main className="min-h-screen bg-[var(--background)] text-white">
