@@ -146,24 +146,19 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
   };
 
   const handleToggleLandscape = async () => {
-    await actions.toggleLandscape?.();
     if (isLandscape) {
       try {
-        screen.orientation?.unlock?.();
-      } catch {}
-      try {
-        const isFs =
-          Boolean(document.fullscreenElement) ||
-          Boolean(document.webkitFullscreenElement);
-        if (isFs) {
-          if (document.exitFullscreen) {
-            await document.exitFullscreen();
-          } else if (document.webkitExitFullscreen) {
-            await document.webkitExitFullscreen();
-          }
-        }
-      } catch {}
+        await screen.orientation?.lock?.("portrait");
+      } catch {
+        try {
+          screen.orientation?.unlock?.();
+        } catch {}
+      }
+      actions.resetHideTimer?.();
+      return;
     }
+
+    await actions.toggleLandscape?.();
   };
 
   const isLeftSeek = seekFeedback?.side === "left";
