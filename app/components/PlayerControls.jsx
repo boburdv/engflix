@@ -124,8 +124,6 @@ export default function PlayerControls({
     setVolOpen((v) => !v);
   };
 
-  const showMobileControls = !isDesktop || isLandscape;
-
   return (
     <div
       onPointerDown={(e) => e.stopPropagation()}
@@ -269,7 +267,7 @@ export default function PlayerControls({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {!showMobileControls && (
+          {isDesktop && (
             <div ref={desktopSpeedRef} className="relative">
               {desktopSpeedOpen && (
                 <div className="absolute bottom-11 right-0 z-40 w-24 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-1 shadow-2xl">
@@ -313,7 +311,7 @@ export default function PlayerControls({
             </div>
           )}
 
-          {!showMobileControls && (
+          {isDesktop && (
             <div ref={desktopSettingsRef} className="relative">
               {settingsOpen && (
                 <div className="absolute bottom-11 right-0 z-40 w-44 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-1.5 shadow-2xl space-y-1">
@@ -381,7 +379,7 @@ export default function PlayerControls({
             </div>
           )}
 
-          {showMobileControls && (
+          {!isDesktop && (
             <button
               type="button"
               onClick={onToggleLandscape}
@@ -419,7 +417,7 @@ export default function PlayerControls({
             </button>
           )}
 
-          {showMobileControls && (
+          {!isDesktop && (
             <div ref={mobileSettingsRef} className="relative">
               {settingsOpen && (
                 <div className="absolute bottom-11 right-0 z-40 w-48 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-2 shadow-2xl space-y-2">
