@@ -42,6 +42,35 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
   const [helpMounted, setHelpMounted] = useState(false);
   const [helpVisible, setHelpVisible] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isLandscape, setIsLandscape] = useState(false);
+
+  useEffect(() => {
+    const syncOrientation = () => {
+      const angle = window.screen?.orientation?.angle;
+      const isAngleLandscape =
+        typeof angle === "number" && Math.abs(angle) === 90;
+      const isAspectLandscape = window.innerWidth > window.innerHeight;
+      const isFs =
+        Boolean(document.fullscreenElement) ||
+        Boolean(document.webkitFullscreenElement);
+      setIsLandscape(
+        (isAngleLandscape || isAspectLandscape) && (isFs || isAngleLandscape),
+      );
+    };
+
+    syncOrientation();
+    window.addEventListener("resize", syncOrientation);
+    window.addEventListener("orientationchange", syncOrientation);
+    document.addEventListener("fullscreenchange", syncOrientation);
+    document.addEventListener("webkitfullscreenchange", syncOrientation);
+
+    return () => {
+      window.removeEventListener("resize", syncOrientation);
+      window.removeEventListener("orientationchange", syncOrientation);
+      document.removeEventListener("fullscreenchange", syncOrientation);
+      document.removeEventListener("webkitfullscreenchange", syncOrientation);
+    };
+  }, []);
 
   useEffect(() => {
     if (!seekFeedback) {
@@ -56,7 +85,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
     const raf = requestAnimationFrame(() => {
       setArrowMove(true);
     });
-    const fadeTimer = setTimeout(() => setSeekBgVisible(false), 220);
+    const fadeTimer = setTimeout(() => setSeekBgVisible(false), 780);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -109,14 +138,34 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
     }
   };
 
+  const handleToggleLandscape = async () => {
+    await actions.toggleLandscape?.();
+    if (isLandscape) {
+      try {
+        screen.orientation?.unlock?.();
+      } catch {}
+      try {
+        const isFs =
+          Boolean(document.fullscreenElement) ||
+          Boolean(document.webkitFullscreenElement);
+        if (isFs) {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch {}
+    }
+  };
+
   const isLeftSeek = seekFeedback?.side === "left";
   const controlsVisible = (showControls || menuOpen) && !helpOpen;
 
   return (
     <div
       ref={containerRef}
-      onMouseMove={helpOpen ? undefined : actions.resetHideTimer}
-      onTouchStart={helpOpen ? undefined : actions.resetHideTimer}
+      onPointerMove={helpOpen ? undefined : actions.handlePointerMove}
       onClick={helpOpen ? undefined : actions.handleSurfaceClick}
       className="fixed inset-0 z-[100] bg-black overflow-hidden select-none touch-manipulation"
     >
@@ -139,7 +188,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
       {seekFeedback && (
         <div
           key={`grad-${seekFeedback.id}`}
-          className={`pointer-events-none absolute inset-y-0 z-15 w-1/3 transition-opacity duration-150 ${
+          className={`pointer-events-none absolute inset-y-0 z-15 w-1/3 transition-opacity duration-500 ease-out ${
             isLeftSeek
               ? "left-0 bg-gradient-to-r from-black/75 via-black/30 to-transparent"
               : "right-0 bg-gradient-to-l from-black/75 via-black/30 to-transparent"
@@ -211,7 +260,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
       {seekFeedback && (
         <div
           key={seekFeedback.id}
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-20 flex items-center gap-2 px-2 py-1 text-[var(--white)] transition-opacity duration-150 ${
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-20 flex items-center gap-2 px-2 py-1 text-[var(--white)] transition-opacity duration-500 ease-out ${
             isLeftSeek ? "left-6 sm:left-14" : "right-6 sm:right-14"
           } ${seekBgVisible ? "opacity-100" : "opacity-0"}`}
         >
@@ -219,8 +268,8 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
             <>
               <svg
                 viewBox="0 0 24 24"
-                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-150 ease-out ${
-                  arrowMove ? "-translate-x-2" : "translate-x-0"
+                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-500 ease-out ${
+                  arrowMove ? "-translate-x-3" : "translate-x-0"
                 }`}
                 strokeWidth="2.4"
                 strokeLinecap="round"
@@ -239,8 +288,8 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
               </span>
               <svg
                 viewBox="0 0 24 24"
-                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-150 ease-out ${
-                  arrowMove ? "translate-x-2" : "translate-x-0"
+                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-500 ease-out ${
+                  arrowMove ? "translate-x-3" : "translate-x-0"
                 }`}
                 strokeWidth="2.4"
                 strokeLinecap="round"
@@ -293,13 +342,14 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         showControls={controlsVisible}
         showSubtitles={showSubtitles}
         hasSubtitles={hasSubtitles}
+        isLandscape={isLandscape}
         onTogglePlay={actions.togglePlay}
         onSeekTo={actions.seekTo}
         onChangeVolume={actions.changeVolume}
         onToggleMute={actions.toggleMute}
         onSelectRate={actions.setPlaybackRate}
         onToggleSubtitles={actions.toggleSubtitles}
-        onToggleLandscape={actions.toggleLandscape}
+        onToggleLandscape={handleToggleLandscape}
         onOpenHelp={() => setHelpOpen(true)}
         onSettingsOpenChange={setMenuOpen}
       />
@@ -329,7 +379,6 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
               <h2 className="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
                 Controls guide
               </h2>
-              <span className="h-2 w-2 rounded-full bg-[var(--lime)]" />
             </div>
 
             <div className="divide-y divide-[var(--border-subtle)] text-xs sm:text-[13px]">

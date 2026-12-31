@@ -16,6 +16,7 @@ export default function PlayerControls({
   showControls,
   showSubtitles,
   hasSubtitles,
+  isLandscape,
   onTogglePlay,
   onSeekTo,
   onChangeVolume,
@@ -29,14 +30,24 @@ export default function PlayerControls({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [desktopSpeedOpen, setDesktopSpeedOpen] = useState(false);
   const [volOpen, setVolOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const desktopSettingsRef = useRef(null);
   const mobileSettingsRef = useRef(null);
   const desktopSpeedRef = useRef(null);
   const volRef = useRef(null);
+  const volCloseTimerRef = useRef(null);
 
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
   const volPct = isMuted ? 0 : Math.round(volume * 100);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     onSettingsOpenChange?.(settingsOpen || desktopSpeedOpen || volOpen);
@@ -75,6 +86,43 @@ export default function PlayerControls({
       setVolOpen(false);
     }
   }, [showControls]);
+
+  useEffect(() => {
+    if (!volOpen) return;
+    const timer = setTimeout(() => setVolOpen(false), 3500);
+    return () => clearTimeout(timer);
+  }, [volOpen, volume, isMuted]);
+
+  useEffect(() => {
+    return () => {
+      if (volCloseTimerRef.current) clearTimeout(volCloseTimerRef.current);
+    };
+  }, []);
+
+  const handleVolMouseEnter = () => {
+    if (!isDesktop) return;
+    if (volCloseTimerRef.current) clearTimeout(volCloseTimerRef.current);
+    setSettingsOpen(false);
+    setDesktopSpeedOpen(false);
+    setVolOpen(true);
+  };
+
+  const handleVolMouseLeave = () => {
+    if (!isDesktop) return;
+    if (volCloseTimerRef.current) clearTimeout(volCloseTimerRef.current);
+    volCloseTimerRef.current = setTimeout(() => setVolOpen(false), 260);
+  };
+
+  const handleVolButtonClick = () => {
+    if (isDesktop) {
+      onToggleMute?.();
+      setVolOpen(true);
+      return;
+    }
+    setSettingsOpen(false);
+    setDesktopSpeedOpen(false);
+    setVolOpen((v) => !v);
+  };
 
   return (
     <div
@@ -139,15 +187,16 @@ export default function PlayerControls({
             )}
           </button>
 
-          <div ref={volRef} className="flex items-center shrink-0">
+          <div
+            ref={volRef}
+            onMouseEnter={handleVolMouseEnter}
+            onMouseLeave={handleVolMouseLeave}
+            className="flex items-center shrink-0"
+          >
             <button
               type="button"
-              onClick={() => {
-                setSettingsOpen(false);
-                setDesktopSpeedOpen(false);
-                setVolOpen((v) => !v);
-              }}
-              aria-label="Volume"
+              onClick={handleVolButtonClick}
+              aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
               className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer shrink-0"
             >
               {isMuted || volume === 0 ? (
@@ -327,20 +376,38 @@ export default function PlayerControls({
           <button
             type="button"
             onClick={onToggleLandscape}
-            aria-label="Rotate screen"
-            className="md:hidden flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer"
+            aria-label={isLandscape ? "Exit landscape" : "Rotate to landscape"}
+            className={`md:hidden flex h-8 w-8 items-center justify-center rounded-full border active:scale-95 transition-colors duration-150 cursor-pointer ${
+              isLandscape
+                ? "bg-[var(--lime-soft)] border-[var(--lime-border)] text-[var(--lime)]"
+                : "bg-[var(--surface-elevated)]/90 border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)]"
+            }`}
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-4 h-4 fill-none stroke-current"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="6" y="3" width="12" height="18" rx="2" />
-              <path d="M4 12a8 8 0 0 1 8-8" />
-              <path d="m9 2 3 2-2 3" />
-            </svg>
+            {isLandscape ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4 fill-none stroke-current"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="6" y="3" width="12" height="18" rx="2" />
+                <path d="M9 9l6 6" />
+                <path d="M15 9l-6 6" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4 fill-none stroke-current"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="3" y="6" width="18" height="12" rx="2" />
+                <path d="M16 3l3 3-3 3" />
+                <path d="M19 6h-5" />
+              </svg>
+            )}
           </button>
 
           <div ref={mobileSettingsRef} className="relative md:hidden">
