@@ -5,6 +5,14 @@ import { useStudyPlayer } from "@/lib/useStudyPlayer";
 import PlayerControls from "./PlayerControls";
 import PlayerSubtitles from "./PlayerSubtitles";
 
+const GUIDE_ITEMS = [
+  { label: "Play / Pause", shortcut: "Space / K" },
+  { label: "Seek -5s / +5s", shortcut: "← / → · Double tap" },
+  { label: "Mute / Unmute", shortcut: "M" },
+  { label: "Subtitles", shortcut: "C" },
+  { label: "Exit player", shortcut: "Esc" },
+];
+
 export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
   const {
     containerRef,
@@ -12,6 +20,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
     videoEvents,
     isPlaying,
     isBuffering,
+    isOffline,
     currentTime,
     duration,
     buffered,
@@ -28,8 +37,11 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
   } = useStudyPlayer({ videoUrl, subtitleUrl, onClose });
 
   const [arrowMove, setArrowMove] = useState(false);
-  const [textPop, setTextPop] = useState(false);
   const [seekBgVisible, setSeekBgVisible] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpMounted, setHelpMounted] = useState(false);
+  const [helpVisible, setHelpVisible] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!seekFeedback) {
@@ -39,23 +51,47 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
     }
 
     setArrowMove(false);
-    setTextPop(true);
     setSeekBgVisible(true);
 
     const raf = requestAnimationFrame(() => {
       setArrowMove(true);
     });
-    const popTimer = setTimeout(() => setTextPop(false), 180);
-    const fadeTimer = setTimeout(() => setSeekBgVisible(false), 420);
+    const fadeTimer = setTimeout(() => setSeekBgVisible(false), 220);
 
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(popTimer);
       clearTimeout(fadeTimer);
     };
   }, [seekFeedback]);
 
+  useEffect(() => {
+    if (helpOpen) {
+      setHelpMounted(true);
+      const raf = requestAnimationFrame(() => setHelpVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+
+    setHelpVisible(false);
+    const timer = setTimeout(() => setHelpMounted(false), 180);
+    return () => clearTimeout(timer);
+  }, [helpOpen]);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setHelpOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [helpOpen]);
+
   const handleClosePlayer = async () => {
+    try {
+      screen.orientation?.unlock?.();
+    } catch {}
     try {
       const isFs =
         Boolean(document.fullscreenElement) ||
@@ -64,48 +100,24 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         if (document.exitFullscreen) {
           await document.exitFullscreen();
         } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
+          await document.webkitExitFullscreen();
         }
       }
     } catch {
-      // ignore exit errors
     } finally {
       onClose?.();
     }
   };
 
-  useEffect(() => {
-    let wasFullscreen =
-      Boolean(document.fullscreenElement) ||
-      Boolean(document.webkitFullscreenElement);
-
-    const onFsChange = () => {
-      const isFs =
-        Boolean(document.fullscreenElement) ||
-        Boolean(document.webkitFullscreenElement);
-
-      if (wasFullscreen && !isFs) {
-        onClose?.();
-      }
-      wasFullscreen = isFs;
-    };
-
-    document.addEventListener("fullscreenchange", onFsChange);
-    document.addEventListener("webkitfullscreenchange", onFsChange);
-    return () => {
-      document.removeEventListener("fullscreenchange", onFsChange);
-      document.removeEventListener("webkitfullscreenchange", onFsChange);
-    };
-  }, [onClose]);
-
   const isLeftSeek = seekFeedback?.side === "left";
+  const controlsVisible = (showControls || menuOpen) && !helpOpen;
 
   return (
     <div
       ref={containerRef}
-      onMouseMove={actions.resetHideTimer}
-      onTouchStart={actions.resetHideTimer}
-      onClick={actions.handleSurfaceClick}
+      onMouseMove={helpOpen ? undefined : actions.resetHideTimer}
+      onTouchStart={helpOpen ? undefined : actions.resetHideTimer}
+      onClick={helpOpen ? undefined : actions.handleSurfaceClick}
       className="fixed inset-0 z-[100] bg-black overflow-hidden select-none touch-manipulation"
     >
       <video
@@ -118,18 +130,16 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         {...videoEvents}
       />
 
-      {/* Pause payti qora dim */}
       <div
-        className={`pointer-events-none absolute inset-0 z-10 bg-black/55 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 z-10 bg-black/55 transition-opacity duration-150 ${
           !isPlaying && !isBuffering && !error ? "opacity-100" : "opacity-0"
         }`}
       />
 
-      {/* 5s o'tkazilganda video chetiga qora gradient soya */}
       {seekFeedback && (
         <div
           key={`grad-${seekFeedback.id}`}
-          className={`pointer-events-none absolute inset-y-0 z-15 w-1/3 transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-y-0 z-15 w-1/3 transition-opacity duration-150 ${
             isLeftSeek
               ? "left-0 bg-gradient-to-r from-black/75 via-black/30 to-transparent"
               : "right-0 bg-gradient-to-l from-black/75 via-black/30 to-transparent"
@@ -137,18 +147,17 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         />
       )}
 
-      {/* Top bar: ortga (←) + title */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`absolute inset-x-0 top-0 z-20 flex items-center gap-2.5 bg-gradient-to-b from-black/90 via-black/45 to-transparent px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-8 transition-opacity duration-300 ${
-          showControls ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`absolute inset-x-0 top-0 z-20 flex items-center gap-2.5 bg-gradient-to-b from-black/90 via-black/45 to-transparent px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-8 transition-opacity duration-150 ${
+          controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
         <button
           type="button"
           onClick={handleClosePlayer}
-          aria-label="Orqaga"
-          className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer"
+          aria-label="Back"
+          className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer"
         >
           <svg
             viewBox="0 0 24 24"
@@ -168,8 +177,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         )}
       </div>
 
-      {/* Markaziy Play tugmasi */}
-      {!isPlaying && !isBuffering && !error && (
+      {controlsVisible && !isBuffering && !error && !isOffline && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
           <button
             type="button"
@@ -177,24 +185,33 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
               e.stopPropagation();
               actions.togglePlay();
             }}
-            aria-label="Play"
-            className="pointer-events-auto group flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] border border-[var(--lime)] shadow-[0_0_24px_var(--lime-shadow)] hover:brightness-105 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            aria-label={isPlaying ? "Pause" : "Play"}
+            className="pointer-events-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] border border-[var(--lime)] active:scale-95 transition-transform duration-150 cursor-pointer"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-6 h-6 sm:w-7 sm:h-7 fill-current translate-x-0.5 transition-transform duration-200 group-hover:scale-110"
-            >
-              <path d="M6 4.5v15l13-7.5-13-7.5z" />
-            </svg>
+            {isPlaying ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="w-6 h-6 sm:w-7 sm:h-7 fill-current"
+              >
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                className="w-6 h-6 sm:w-7 sm:h-7 fill-current translate-x-0.5"
+              >
+                <path d="M6 4.5v15l13-7.5-13-7.5z" />
+              </svg>
+            )}
           </button>
         </div>
       )}
 
-      {/* 5s bildirishnoma: fonsiz, to'liq oq, faqat icon 1 marta translateX */}
       {seekFeedback && (
         <div
           key={seekFeedback.id}
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-20 flex items-center gap-2 px-2 py-1 text-[var(--white)] transition-opacity duration-300 ${
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-20 flex items-center gap-2 px-2 py-1 text-[var(--white)] transition-opacity duration-150 ${
             isLeftSeek ? "left-6 sm:left-14" : "right-6 sm:right-14"
           } ${seekBgVisible ? "opacity-100" : "opacity-0"}`}
         >
@@ -202,8 +219,8 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
             <>
               <svg
                 viewBox="0 0 24 24"
-                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-300 ease-out ${
-                  arrowMove ? "-translate-x-3" : "translate-x-0"
+                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-150 ease-out ${
+                  arrowMove ? "-translate-x-2" : "translate-x-0"
                 }`}
                 strokeWidth="2.4"
                 strokeLinecap="round"
@@ -211,27 +228,19 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
               >
                 <path d="M15 18l-6-6 6-6" />
               </svg>
-              <span
-                className={`text-lg sm:text-2xl font-bold tabular-nums transition-transform duration-150 ${
-                  textPop ? "scale-110" : "scale-100"
-                }`}
-              >
+              <span className="text-lg sm:text-2xl font-bold tabular-nums">
                 -{seekFeedback.amount}s
               </span>
             </>
           ) : (
             <>
-              <span
-                className={`text-lg sm:text-2xl font-bold tabular-nums transition-transform duration-150 ${
-                  textPop ? "scale-110" : "scale-100"
-                }`}
-              >
+              <span className="text-lg sm:text-2xl font-bold tabular-nums">
                 +{seekFeedback.amount}s
               </span>
               <svg
                 viewBox="0 0 24 24"
-                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-300 ease-out ${
-                  arrowMove ? "translate-x-3" : "translate-x-0"
+                className={`w-6 h-6 sm:w-7 sm:h-7 fill-none stroke-current transition-transform duration-150 ease-out ${
+                  arrowMove ? "translate-x-2" : "translate-x-0"
                 }`}
                 strokeWidth="2.4"
                 strokeLinecap="round"
@@ -244,14 +253,17 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         </div>
       )}
 
-      {/* Buffering spinner */}
-      {isBuffering && !error && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+      {(isBuffering || isOffline) && !error && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5">
           <div className="w-8 h-8 sm:w-10 sm:h-10 border-4 border-[var(--lime)] border-t-transparent rounded-full animate-spin" />
+          {isOffline && (
+            <p className="rounded-full bg-black/75 px-3 py-1 text-xs text-white/85">
+              Connection lost. Reconnecting...
+            </p>
+          )}
         </div>
       )}
 
-      {/* Error state */}
       {error && (
         <div
           onClick={(e) => e.stopPropagation()}
@@ -263,7 +275,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
             onClick={handleClosePlayer}
             className="rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold bg-[var(--lime)] text-[var(--lime-ink)] cursor-pointer"
           >
-            Orqaga
+            Back
           </button>
         </div>
       )}
@@ -278,7 +290,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         volume={volume}
         isMuted={isMuted}
         playbackRate={playbackRate}
-        showControls={showControls}
+        showControls={controlsVisible}
         showSubtitles={showSubtitles}
         hasSubtitles={hasSubtitles}
         onTogglePlay={actions.togglePlay}
@@ -287,7 +299,55 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         onToggleMute={actions.toggleMute}
         onSelectRate={actions.setPlaybackRate}
         onToggleSubtitles={actions.toggleSubtitles}
+        onToggleLandscape={actions.toggleLandscape}
+        onOpenHelp={() => setHelpOpen(true)}
+        onSettingsOpenChange={setMenuOpen}
       />
+
+      {helpMounted && (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            setHelpOpen(false);
+          }}
+          className={`fixed inset-0 z-[120] flex items-center justify-center px-3 sm:px-4 transition-opacity duration-180 ${
+            helpVisible
+              ? "bg-black/75 opacity-100"
+              : "bg-black/0 opacity-0 pointer-events-none"
+          }`}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[92vw] sm:max-w-sm rounded-2xl bg-[var(--surface-elevated)]/95 border border-[var(--lime-border)]/40 p-4 sm:p-5 shadow-2xl transition-all duration-180 ease-out ${
+              helpVisible
+                ? "opacity-100 scale-100 translate-y-0"
+                : "opacity-0 scale-95 translate-y-2"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-3.5">
+              <h2 className="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
+                Controls guide
+              </h2>
+              <span className="h-2 w-2 rounded-full bg-[var(--lime)]" />
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] text-xs sm:text-[13px]">
+              {GUIDE_ITEMS.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <span className="text-[var(--muted)]">{item.label}</span>
+                  <span className="rounded-md bg-[var(--surface)] border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[11px] sm:text-xs text-[var(--lime)] whitespace-nowrap">
+                    {item.shortcut}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

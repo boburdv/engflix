@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatTime } from "@/lib/playerUtils";
 
-const SPEED_OPTIONS = [0.5, 1, 1.5, 2];
+const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5];
 
 export default function PlayerControls({
   isPlaying,
@@ -22,43 +22,70 @@ export default function PlayerControls({
   onToggleMute,
   onSelectRate,
   onToggleSubtitles,
+  onToggleLandscape,
+  onOpenHelp,
+  onSettingsOpenChange,
 }) {
-  const [speedOpen, setSpeedOpen] = useState(false);
-  const [volHover, setVolHover] = useState(false);
-  const speedRef = useRef(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [desktopSpeedOpen, setDesktopSpeedOpen] = useState(false);
+  const [volOpen, setVolOpen] = useState(false);
+  const desktopSettingsRef = useRef(null);
+  const mobileSettingsRef = useRef(null);
+  const desktopSpeedRef = useRef(null);
+  const volRef = useRef(null);
 
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
   const volPct = isMuted ? 0 : Math.round(volume * 100);
 
   useEffect(() => {
-    if (!speedOpen) return;
+    onSettingsOpenChange?.(settingsOpen || desktopSpeedOpen || volOpen);
+  }, [settingsOpen, desktopSpeedOpen, volOpen, onSettingsOpenChange]);
+
+  useEffect(() => {
+    if (!settingsOpen && !desktopSpeedOpen && !volOpen) return;
     const onDocClick = (e) => {
-      if (speedRef.current && !speedRef.current.contains(e.target)) {
-        setSpeedOpen(false);
+      const insideDesktopSettings = desktopSettingsRef.current?.contains(
+        e.target,
+      );
+      const insideMobileSettings = mobileSettingsRef.current?.contains(
+        e.target,
+      );
+      const insideDesktopSpeed = desktopSpeedRef.current?.contains(e.target);
+      const insideVol = volRef.current?.contains(e.target);
+
+      if (settingsOpen && !insideDesktopSettings && !insideMobileSettings) {
+        setSettingsOpen(false);
+      }
+      if (desktopSpeedOpen && !insideDesktopSpeed) {
+        setDesktopSpeedOpen(false);
+      }
+      if (volOpen && !insideVol) {
+        setVolOpen(false);
       }
     };
     document.addEventListener("pointerdown", onDocClick);
     return () => document.removeEventListener("pointerdown", onDocClick);
-  }, [speedOpen]);
+  }, [settingsOpen, desktopSpeedOpen, volOpen]);
 
   useEffect(() => {
     if (!showControls) {
-      setSpeedOpen(false);
-      setVolHover(false);
+      setSettingsOpen(false);
+      setDesktopSpeedOpen(false);
+      setVolOpen(false);
     }
   }, [showControls]);
 
   return (
     <div
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-9 pb-[max(0.65rem,env(safe-area-inset-bottom))] px-3 sm:px-6 transition-opacity duration-300 ${
+      className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-9 pb-[max(0.65rem,env(safe-area-inset-bottom))] px-3 sm:px-6 transition-opacity duration-150 ${
         showControls ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
-      {/* Progress slider */}
       <div className="group/seek relative mb-2 flex items-center h-4 sm:h-5 cursor-pointer touch-none">
-        <div className="relative w-full h-1 group-hover/seek:h-1.5 rounded-full bg-[var(--border-subtle)] transition-all">
+        <div className="relative w-full h-1 group-hover/seek:h-1.5 rounded-full bg-[var(--border-subtle)] transition-all duration-150">
           <div
             className="absolute inset-y-0 left-0 rounded-full bg-white/30"
             style={{ width: `${bufferedPct}%` }}
@@ -71,7 +98,7 @@ export default function PlayerControls({
 
         <span
           style={{ left: `${progressPct}%` }}
-          className="pointer-events-none absolute -translate-x-1/2 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime-shadow)] transition-transform group-hover/seek:scale-110"
+          className="pointer-events-none absolute -translate-x-1/2 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[var(--lime)]"
         />
 
         <input
@@ -86,15 +113,13 @@ export default function PlayerControls({
         />
       </div>
 
-      {/* Controls row */}
       <div className="flex items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          {/* Play / Pause */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onTogglePlay}
             aria-label={isPlaying ? "Pause" : "Play"}
-            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--lime)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer shrink-0"
+            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--lime)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer shrink-0"
           >
             {isPlaying ? (
               <svg
@@ -114,17 +139,16 @@ export default function PlayerControls({
             )}
           </button>
 
-          {/* Volume */}
-          <div
-            onMouseEnter={() => setVolHover(true)}
-            onMouseLeave={() => setVolHover(false)}
-            className="flex items-center gap-1"
-          >
+          <div ref={volRef} className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={onToggleMute}
-              aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
-              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer shrink-0"
+              onClick={() => {
+                setSettingsOpen(false);
+                setDesktopSpeedOpen(false);
+                setVolOpen((v) => !v);
+              }}
+              aria-label="Volume"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer shrink-0"
             >
               {isMuted || volume === 0 ? (
                 <svg
@@ -154,10 +178,10 @@ export default function PlayerControls({
             </button>
 
             <div
-              className={`hidden sm:flex relative items-center h-5 overflow-visible transition-all duration-200 ${
-                volHover
-                  ? "w-20 opacity-100 pr-1.5"
-                  : "w-0 opacity-0 pointer-events-none"
+              className={`flex relative items-center h-5 transition-all duration-150 ${
+                volOpen
+                  ? "w-16 sm:w-20 ml-2 mr-2.5 px-2 opacity-100"
+                  : "w-0 ml-0 mr-0 px-0 opacity-0 pointer-events-none overflow-hidden"
               }`}
             >
               <div className="relative w-full h-1 rounded-full bg-[var(--border-subtle)]">
@@ -165,11 +189,11 @@ export default function PlayerControls({
                   className="absolute inset-y-0 left-0 rounded-full bg-[var(--lime)]"
                   style={{ width: `${volPct}%` }}
                 />
+                <span
+                  style={{ left: `${volPct}%` }}
+                  className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[var(--lime)]"
+                />
               </div>
-              <span
-                style={{ left: `${volPct}%` }}
-                className="pointer-events-none absolute -translate-x-1/2 w-3 h-3 rounded-full bg-[var(--lime)] shadow-[0_0_8px_var(--lime-shadow)]"
-              />
               <input
                 type="range"
                 min={0}
@@ -183,7 +207,7 @@ export default function PlayerControls({
             </div>
           </div>
 
-          <span className="text-[11px] sm:text-xs text-[var(--muted)] tabular-nums select-none whitespace-nowrap">
+          <span className="text-[10px] sm:text-xs text-[var(--muted)] tabular-nums select-none whitespace-nowrap">
             <span className="text-[var(--foreground)]">
               {formatTime(currentTime)}
             </span>{" "}
@@ -192,9 +216,8 @@ export default function PlayerControls({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Speed popover */}
-          <div ref={speedRef} className="relative">
-            {speedOpen && (
+          <div ref={desktopSpeedRef} className="relative hidden md:block">
+            {desktopSpeedOpen && (
               <div className="absolute bottom-11 right-0 z-40 w-24 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-1 shadow-2xl">
                 {SPEED_OPTIONS.map((rate) => {
                   const active = playbackRate === rate;
@@ -202,18 +225,19 @@ export default function PlayerControls({
                     <button
                       key={rate}
                       type="button"
-                      onClick={() => {
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         onSelectRate?.(rate);
-                        setSpeedOpen(false);
+                        setDesktopSpeedOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium tabular-nums transition cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium tabular-nums transition-colors duration-150 cursor-pointer ${
                         active
                           ? "bg-[var(--lime-soft)] text-[var(--lime)]"
                           : "text-[var(--foreground)] hover:bg-[var(--surface)]"
                       }`}
                     >
                       <span>{rate}x</span>
-                      {active && <span>•</span>}
                     </button>
                   );
                 })}
@@ -222,29 +246,201 @@ export default function PlayerControls({
 
             <button
               type="button"
-              onClick={() => setSpeedOpen((v) => !v)}
+              onClick={() => {
+                setSettingsOpen(false);
+                setVolOpen(false);
+                setDesktopSpeedOpen((v) => !v);
+              }}
               aria-label="Playback speed"
-              className="h-7 sm:h-8 min-w-[2.75rem] sm:min-w-[3.25rem] px-2 sm:px-2.5 rounded-full text-[11px] sm:text-xs font-semibold tabular-nums text-[var(--foreground)] bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] hover:border-[var(--lime-border)] active:scale-95 transition cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[10px] font-bold tracking-tight tabular-nums text-[var(--foreground)] bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer"
             >
               {playbackRate}x
             </button>
           </div>
 
-          {/* Subtitles CC */}
-          {hasSubtitles && (
+          <div ref={desktopSettingsRef} className="relative hidden md:block">
+            {settingsOpen && (
+              <div className="absolute bottom-11 right-0 z-40 w-44 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-1.5 shadow-2xl space-y-1">
+                {hasSubtitles && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSubtitles?.();
+                      setSettingsOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors duration-150 cursor-pointer"
+                  >
+                    <span>Subtitles (CC)</span>
+                    <span
+                      className={
+                        showSubtitles
+                          ? "text-[var(--lime)]"
+                          : "text-[var(--muted)]"
+                      }
+                    >
+                      {showSubtitles ? "On" : "Off"}
+                    </span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSettingsOpen(false);
+                    onOpenHelp?.();
+                  }}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors duration-150 cursor-pointer"
+                >
+                  <span>Controls guide</span>
+                  <span className="text-[var(--muted)]">?</span>
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
-              onClick={onToggleSubtitles}
-              aria-label="Toggle subtitles"
-              className={`h-7 sm:h-8 px-2 sm:px-2.5 rounded-full text-[11px] sm:text-xs font-bold tracking-wider transition active:scale-95 cursor-pointer ${
-                showSubtitles
-                  ? "bg-[var(--lime)] text-[var(--lime-ink)]"
-                  : "bg-[var(--surface-elevated)]/90 text-[var(--muted)] border border-[var(--border-subtle)] hover:text-[var(--foreground)]"
-              }`}
+              onClick={() => {
+                setDesktopSpeedOpen(false);
+                setVolOpen(false);
+                setSettingsOpen((v) => !v);
+              }}
+              aria-label="Player settings"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer"
             >
-              CC
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4 fill-none stroke-current"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
             </button>
-          )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleLandscape}
+            aria-label="Rotate screen"
+            className="md:hidden flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="w-4 h-4 fill-none stroke-current"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="6" y="3" width="12" height="18" rx="2" />
+              <path d="M4 12a8 8 0 0 1 8-8" />
+              <path d="m9 2 3 2-2 3" />
+            </svg>
+          </button>
+
+          <div ref={mobileSettingsRef} className="relative md:hidden">
+            {settingsOpen && (
+              <div className="absolute bottom-11 right-0 z-40 w-48 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-2 shadow-2xl space-y-2">
+                <div>
+                  <p className="px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    Speed
+                  </p>
+                  <div className="grid grid-cols-2 gap-1">
+                    {SPEED_OPTIONS.map((rate) => {
+                      const active = playbackRate === rate;
+                      return (
+                        <button
+                          key={rate}
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectRate?.(rate);
+                            setSettingsOpen(false);
+                          }}
+                          className={`px-2 py-1.5 rounded-lg text-xs font-medium tabular-nums transition-colors duration-150 cursor-pointer ${
+                            active
+                              ? "bg-[var(--lime-soft)] text-[var(--lime)]"
+                              : "text-[var(--foreground)] hover:bg-[var(--surface)]"
+                          }`}
+                        >
+                          {rate}x
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {hasSubtitles && (
+                  <div className="border-t border-[var(--border-subtle)] pt-1.5">
+                    <button
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleSubtitles?.();
+                        setSettingsOpen(false);
+                      }}
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors duration-150 cursor-pointer"
+                    >
+                      <span>Subtitles (CC)</span>
+                      <span
+                        className={
+                          showSubtitles
+                            ? "text-[var(--lime)]"
+                            : "text-[var(--muted)]"
+                        }
+                      >
+                        {showSubtitles ? "On" : "Off"}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="border-t border-[var(--border-subtle)] pt-1.5">
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSettingsOpen(false);
+                      onOpenHelp?.();
+                    }}
+                    className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors duration-150 cursor-pointer"
+                  >
+                    <span>Controls guide</span>
+                    <span className="text-[var(--muted)]">?</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setVolOpen(false);
+                setSettingsOpen((v) => !v);
+              }}
+              aria-label="Player settings"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-elevated)]/90 border border-[var(--border-subtle)] text-[var(--foreground)] hover:border-[var(--lime-border)] active:scale-95 transition-colors duration-150 cursor-pointer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4 fill-none stroke-current"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
