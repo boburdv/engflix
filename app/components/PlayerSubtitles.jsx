@@ -1,15 +1,23 @@
 "use client";
 
-export default function PlayerSubtitles({ cue }) {
+export default function PlayerSubtitles({ cue, isLandscape = false }) {
   if (!cue?.text) return null;
 
-  const singleLineText = cue.text.replace(/\s*\n+\s*/g, " ").trim();
-
   return (
-    <div className="pointer-events-none fixed sm:absolute inset-x-0 bottom-[clamp(4.8rem,13%,6.5rem)] sm:bottom-[clamp(6.5rem,14.5%,16.5%)] z-20 flex justify-center px-3 sm:px-6">
-      <p className="max-w-[94vw] sm:max-w-[90%] w-fit text-center text-[14px] sm:text-[21px] md:text-[25px] lg:text-[28px] font-medium leading-[1.32] tracking-wide text-[var(--white)] rounded-lg bg-black/70 backdrop-blur-[2px] px-3 py-1 sm:px-4 sm:py-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-        {singleLineText}
-      </p>
+    <div
+      className={`pointer-events-none fixed inset-x-0 z-25 flex justify-center px-3 sm:px-6 ${
+        isLandscape ? "bottom-[19%]" : "bottom-[27%] md:bottom-[14%]"
+      }`}
+    >
+      <div
+        className={`pointer-events-auto max-w-[92vw] md:max-w-[82ch] rounded-xl bg-black/75 backdrop-blur-sm border border-white/10 text-center text-white shadow-lg ${
+          isLandscape
+            ? "px-3.5 py-1.5 text-[14px] leading-snug"
+            : "px-3.5 py-1.5 md:px-6 md:py-3 text-[13px] md:text-[26px] leading-snug"
+        }`}
+      >
+        {cue.text}
+      </div>
     </div>
   );
 }

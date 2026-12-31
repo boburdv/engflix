@@ -128,8 +128,10 @@ export default function PlayerControls({
     <div
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-9 pb-[max(0.65rem,env(safe-area-inset-bottom))] px-3 sm:px-6 transition-opacity duration-150 ${
-        showControls ? "opacity-100" : "opacity-0 pointer-events-none"
+      className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-8 pb-[max(0.6rem,env(safe-area-inset-bottom))] px-3 sm:px-6 transition-all duration-300 ease-out ${
+        showControls
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-2 pointer-events-none"
       }`}
     >
       <div className="group/seek relative mb-2 flex items-center h-4 sm:h-5 cursor-pointer touch-none">
@@ -376,7 +378,7 @@ export default function PlayerControls({
           <button
             type="button"
             onClick={onToggleLandscape}
-            aria-label={isLandscape ? "Exit landscape" : "Rotate to landscape"}
+            aria-label={isLandscape ? "Back to reels" : "Rotate to landscape"}
             className={`md:hidden flex h-8 w-8 items-center justify-center rounded-full border active:scale-95 transition-colors duration-150 cursor-pointer ${
               isLandscape
                 ? "bg-[var(--lime-soft)] border-[var(--lime-border)] text-[var(--lime)]"
@@ -391,9 +393,8 @@ export default function PlayerControls({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <rect x="6" y="3" width="12" height="18" rx="2" />
-                <path d="M9 9l6 6" />
-                <path d="M15 9l-6 6" />
+                <rect x="7" y="3" width="10" height="18" rx="2" />
+                <path d="M12 17h.01" />
               </svg>
             ) : (
               <svg

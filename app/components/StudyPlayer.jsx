@@ -180,7 +180,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
       />
 
       <div
-        className={`pointer-events-none absolute inset-0 z-10 bg-black/55 transition-opacity duration-150 ${
+        className={`pointer-events-none absolute inset-0 z-10 bg-black/55 transition-opacity duration-350 ease-out ${
           !isPlaying && !isBuffering && !error ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -198,8 +198,10 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`absolute inset-x-0 top-0 z-20 flex items-center gap-2.5 bg-gradient-to-b from-black/90 via-black/45 to-transparent px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-8 transition-opacity duration-150 ${
-          controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`absolute inset-x-0 top-0 z-20 flex items-center gap-2.5 bg-gradient-to-b from-black/90 via-black/45 to-transparent px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-8 transition-all duration-350 ease-out ${
+          controlsVisible
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 -translate-y-2 pointer-events-none"
         }`}
       >
         <button
@@ -226,36 +228,40 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         )}
       </div>
 
-      {controlsVisible && !isBuffering && !error && !isOffline && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              actions.togglePlay();
-            }}
-            aria-label={isPlaying ? "Pause" : "Play"}
-            className="pointer-events-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] border border-[var(--lime)] active:scale-95 transition-transform duration-150 cursor-pointer"
-          >
-            {isPlaying ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="w-6 h-6 sm:w-7 sm:h-7 fill-current"
-              >
-                <rect x="6" y="5" width="4" height="14" rx="1" />
-                <rect x="14" y="5" width="4" height="14" rx="1" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                className="w-6 h-6 sm:w-7 sm:h-7 fill-current translate-x-0.5"
-              >
-                <path d="M6 4.5v15l13-7.5-13-7.5z" />
-              </svg>
-            )}
-          </button>
-        </div>
-      )}
+      <div
+        className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center transition-all duration-350 ease-out ${
+          controlsVisible && !isBuffering && !error && !isOffline
+            ? "opacity-100 scale-100"
+            : "opacity-0 scale-95 pointer-events-none"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            actions.togglePlay();
+          }}
+          aria-label={isPlaying ? "Pause" : "Play"}
+          className="pointer-events-auto flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] border border-[var(--lime)] active:scale-95 transition-transform duration-150 cursor-pointer"
+        >
+          {isPlaying ? (
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5 sm:w-7 sm:h-7 fill-current"
+            >
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5 sm:w-7 sm:h-7 fill-current translate-x-0.5"
+            >
+              <path d="M6 4.5v15l13-7.5-13-7.5z" />
+            </svg>
+          )}
+        </button>
+      </div>
 
       {seekFeedback && (
         <div
@@ -329,7 +335,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         </div>
       )}
 
-      <PlayerSubtitles cue={activeCue} />
+      <PlayerSubtitles cue={activeCue} isLandscape={isLandscape} />
 
       <PlayerControls
         isPlaying={isPlaying}
@@ -361,7 +367,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
             e.stopPropagation();
             setHelpOpen(false);
           }}
-          className={`fixed inset-0 z-[120] flex items-center justify-center px-3 sm:px-4 transition-opacity duration-180 ${
+          className={`fixed inset-0 z-[120] flex items-center justify-center px-3 sm:px-4 transition-opacity duration-200 ${
             helpVisible
               ? "bg-black/75 opacity-100"
               : "bg-black/0 opacity-0 pointer-events-none"
@@ -369,7 +375,7 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[92vw] sm:max-w-sm rounded-2xl bg-[var(--surface-elevated)]/95 border border-[var(--lime-border)]/40 p-4 sm:p-5 shadow-2xl transition-all duration-180 ease-out ${
+            className={`w-full max-w-[92vw] sm:max-w-sm rounded-2xl bg-[var(--surface-elevated)]/95 border border-[var(--lime-border)]/40 p-4 sm:p-5 shadow-2xl transition-all duration-200 ease-out ${
               helpVisible
                 ? "opacity-100 scale-100 translate-y-0"
                 : "opacity-0 scale-95 translate-y-2"
