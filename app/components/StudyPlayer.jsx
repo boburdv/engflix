@@ -46,7 +46,9 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
 
   useEffect(() => {
     const syncOrientation = () => {
+      const orientationType = window.screen?.orientation?.type || "";
       const angle = window.screen?.orientation?.angle;
+      const isTypeLandscape = orientationType.startsWith("landscape");
       const isAngleLandscape =
         typeof angle === "number" && Math.abs(angle) === 90;
       const isAspectLandscape = window.innerWidth > window.innerHeight;
@@ -54,19 +56,24 @@ export default function StudyPlayer({ videoUrl, subtitleUrl, title, onClose }) {
         Boolean(document.fullscreenElement) ||
         Boolean(document.webkitFullscreenElement);
       setIsLandscape(
-        (isAngleLandscape || isAspectLandscape) && (isFs || isAngleLandscape),
+        isTypeLandscape || isAngleLandscape || (isFs && isAspectLandscape),
       );
     };
 
     syncOrientation();
     window.addEventListener("resize", syncOrientation);
     window.addEventListener("orientationchange", syncOrientation);
+    window.screen?.orientation?.addEventListener?.("change", syncOrientation);
     document.addEventListener("fullscreenchange", syncOrientation);
     document.addEventListener("webkitfullscreenchange", syncOrientation);
 
     return () => {
       window.removeEventListener("resize", syncOrientation);
       window.removeEventListener("orientationchange", syncOrientation);
+      window.screen?.orientation?.removeEventListener?.(
+        "change",
+        syncOrientation,
+      );
       document.removeEventListener("fullscreenchange", syncOrientation);
       document.removeEventListener("webkitfullscreenchange", syncOrientation);
     };
