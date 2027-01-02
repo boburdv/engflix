@@ -7,11 +7,8 @@ const NAV_ITEMS = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/movies", label: "Movies", icon: "movies" },
   { href: "/trailers", label: "Trailers", icon: "trailers" },
-<<<<<<< HEAD
   { href: "/profile", label: "Profile", icon: "profile" },
-=======
   { href: "/requests", label: "Request", icon: "request" },
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
 ];
 
 function NavIcon({ name }) {
@@ -66,11 +63,8 @@ function NavIcon({ name }) {
           <path d="m10 9 5 3-5 3V9Z" fill="currentColor" stroke="none" />
         </svg>
       );
-<<<<<<< HEAD
     case "profile":
-=======
     case "request":
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
     default:
       return (
         <svg
@@ -83,13 +77,10 @@ function NavIcon({ name }) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-<<<<<<< HEAD
           <circle cx="12" cy="8" r="4" />
           <path d="M4 20a8 8 0 0 1 16 0" />
-=======
           <circle cx="12" cy="12" r="9" />
           <path d="M12 8v8M8 12h8" />
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
         </svg>
       );
   }

@@ -1,11 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-<<<<<<< HEAD
 import { useParams, useRouter } from "next/navigation";
-=======
-import { useParams } from "next/navigation";
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import LevelBadge from "@/app/components/LevelBadge";
@@ -72,7 +68,6 @@ function isMatureRating(rating, isAdult) {
 
 export default function WatchClient() {
   const params = useParams();
-<<<<<<< HEAD
   const router = useRouter();
   const id = String(params?.id || "").split("-")[0];
 
@@ -82,12 +77,6 @@ export default function WatchClient() {
   const [user, setUser] = useState(null);
   const [saved, setSaved] = useState(false);
   const [savingBookmark, setSavingBookmark] = useState(false);
-=======
-  const id = String(params?.id || "").split("-")[0];
-  const [movie, setMovie] = useState(null);
-  const [cast, setCast] = useState([]);
-  const [trailer, setTrailer] = useState(null);
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
   const [openTrailer, setOpenTrailer] = useState(false);
   const [level, setLevel] = useState(null);
   const [videoUrl, setVideoUrl] = useState(null);
@@ -111,11 +100,7 @@ export default function WatchClient() {
       setShowAgeModal(false);
 
       try {
-<<<<<<< HEAD
         const [m, c, v, supaRes, authRes] = await Promise.all([
-=======
-        const [m, c, v, supaRes] = await Promise.all([
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
           fetch(
             `https://api.themoviedb.org/3/movie/${id}?api_key=${API}&append_to_response=release_dates`,
           ).then((r) => r.json()),
@@ -130,17 +115,11 @@ export default function WatchClient() {
             .select("level, video_url, subtitle_url")
             .eq("tmdb_id", Number(id))
             .maybeSingle(),
-<<<<<<< HEAD
           supabase.auth.getUser(),
         ]);
 
         if (!active) return;
 
-=======
-        ]);
-
-        if (!active) return;
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
         setMovie(m);
         setCast((c.cast || []).slice(0, 7));
         const t = (v.results || []).find((x) => x.type === "Trailer");
@@ -151,7 +130,6 @@ export default function WatchClient() {
           setVideoUrl(supaRes.data.video_url || null);
           setSubtitleUrl(supaRes.data.subtitle_url || null);
         }
-<<<<<<< HEAD
 
         const currentUser = authRes?.data?.user || null;
         setUser(currentUser);
@@ -168,8 +146,6 @@ export default function WatchClient() {
         } else {
           setSaved(false);
         }
-=======
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
       } catch (err) {
         console.error("Fetch error:", err);
       }
@@ -182,7 +158,6 @@ export default function WatchClient() {
   }, [id, API]);
 
   useEffect(() => {
-<<<<<<< HEAD
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -195,8 +170,6 @@ export default function WatchClient() {
   }, []);
 
   useEffect(() => {
-=======
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
     if (!openTrailer && !showAgeModal) return;
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -208,7 +181,6 @@ export default function WatchClient() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openTrailer, showAgeModal]);
 
-<<<<<<< HEAD
   const handleToggleSave = async () => {
     if (!movie?.id || savingBookmark) return;
 
@@ -253,8 +225,6 @@ export default function WatchClient() {
     }
   };
 
-=======
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
   if (!movie) {
     return (
       <div className="relative min-h-[100svh] w-full flex items-center justify-center bg-[var(--background)] overflow-hidden">
@@ -315,14 +285,11 @@ export default function WatchClient() {
                   <span className="text-[var(--lime)]">{second}</span>
                 </>
               )}
-<<<<<<< HEAD
               {ageRating && (
                 <span className="inline-flex items-center align-middle sm:align-top ml-2.5 sm:ml-3 sm:mt-1 rounded-md border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] sm:text-xs font-semibold leading-none tracking-wide text-white/90 shrink-0">
                   {ageRating}
                 </span>
               )}
-=======
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
             </h1>
 
             <div className="flex flex-wrap items-center justify-start gap-x-3.5 sm:gap-x-4 gap-y-2 text-xs sm:text-sm text-white/90">
@@ -363,7 +330,6 @@ export default function WatchClient() {
                 <img src="/star.svg" width={14} alt="Rating" />
                 {(movie.vote_average || 0).toFixed(1)}
               </div>
-<<<<<<< HEAD
             </div>
 
             <div className="max-w-xl">
@@ -383,32 +349,6 @@ export default function WatchClient() {
                   </button>
                 )}
               </p>
-=======
-              {ageRating && (
-                <span className="inline-flex items-center rounded border border-white/25 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium leading-none tracking-wide text-white/80">
-                  {ageRating}
-                </span>
-              )}
-            </div>
-
-            <div className="max-w-xl">
-              <p
-                className={`text-sm sm:text-base leading-relaxed text-white/85 text-pretty ${
-                  overviewExpanded ? "" : "line-clamp-4 sm:line-clamp-none"
-                }`}
-              >
-                {movie.overview}
-              </p>
-              {movie.overview && movie.overview.length > 180 && (
-                <button
-                  type="button"
-                  onClick={() => setOverviewExpanded((v) => !v)}
-                  className="sm:hidden mt-1.5 text-xs font-medium text-[var(--lime)] hover:underline cursor-pointer"
-                >
-                  {overviewExpanded ? "Show less" : "Read more"}
-                </button>
-              )}
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
             </div>
 
             <div className="flex flex-row flex-wrap items-center justify-start gap-2.5 sm:gap-4 pt-1">
@@ -436,7 +376,6 @@ export default function WatchClient() {
                   TRAILER
                 </button>
               )}
-<<<<<<< HEAD
 
               <button
                 type="button"
@@ -464,8 +403,6 @@ export default function WatchClient() {
                   <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                 </svg>
               </button>
-=======
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
             </div>
           </div>
         </div>
@@ -521,11 +458,7 @@ export default function WatchClient() {
             className="w-full max-w-sm rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-5 sm:p-6 shadow-2xl"
           >
             <div className="flex items-center gap-2.5 mb-2.5">
-<<<<<<< HEAD
               <span className="inline-flex items-center rounded-md border border-white/25 bg-white/10 px-2 py-1 text-[11px] font-semibold leading-none text-white/90">
-=======
-              <span className="inline-flex items-center rounded border border-white/25 px-1.5 py-1 text-[11px] font-medium leading-none text-white/80">
->>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
                 {ageRating || "18+"}
               </span>
               <h2 className="text-base sm:text-lg font-semibold text-[var(--white)]">
