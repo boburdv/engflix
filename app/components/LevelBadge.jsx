@@ -15,6 +15,7 @@ const DEFAULT_BADGE_STYLE =
 export default function LevelBadge({ level, className = "" }) {
   const normalized =
     typeof level === "string" ? level.trim().toUpperCase() : "";
+<<<<<<< HEAD
   const label = normalized || "HD";
   const style = normalized
     ? LEVEL_STYLES[normalized] || DEFAULT_BADGE_STYLE
@@ -25,6 +26,26 @@ export default function LevelBadge({ level, className = "" }) {
       className={`inline-flex items-center justify-center px-2 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-bold tracking-[0.06em] uppercase leading-none shrink-0 ${style} ${className}`}
     >
       {label}
+=======
+
+  if (!normalized) {
+    return (
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-medium tracking-wide leading-tight shrink-0 ${DEFAULT_BADGE_STYLE} ${className}`}
+      >
+        HD
+      </span>
+    );
+  }
+
+  const style = LEVEL_STYLES[normalized] || DEFAULT_BADGE_STYLE;
+
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-bold tracking-[0.08em] uppercase leading-tight shrink-0 ${style} ${className}`}
+    >
+      {normalized}
+>>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
     </span>
   );
 }

@@ -1,6 +1,12 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+<<<<<<< HEAD
 import LayoutWrapper from "@/app/components/LayoutWrapper";
+=======
+import Header from "@/app/components/Header";
+import Footer from "@/app/components/Footer";
+import BottomNav from "@/app/components/BottomNav";
+>>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
 import Snowfall from "@/app/components/Snowfall";
 
 const SITE_URL = "https://engflix.uz";
@@ -66,7 +72,14 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <Snowfall />
+<<<<<<< HEAD
         <LayoutWrapper>{children}</LayoutWrapper>
+=======
+        <Header />
+        <div className="flex-1 pb-16 md:pb-0">{children}</div>
+        <BottomNav />
+        <Footer />
+>>>>>>> 5139790592b6a2fc29523d7afdc61061cdf13d5d
       </body>
     </html>
   );
