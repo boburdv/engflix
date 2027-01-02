@@ -8,7 +8,6 @@ const NAV_ITEMS = [
   { href: "/movies", label: "Movies", icon: "movies" },
   { href: "/trailers", label: "Trailers", icon: "trailers" },
   { href: "/profile", label: "Profile", icon: "profile" },
-  { href: "/requests", label: "Request", icon: "request" },
 ];
 
 function NavIcon({ name }) {
@@ -64,7 +63,6 @@ function NavIcon({ name }) {
         </svg>
       );
     case "profile":
-    case "request":
     default:
       return (
         <svg
@@ -79,8 +77,6 @@ function NavIcon({ name }) {
         >
           <circle cx="12" cy="8" r="4" />
           <path d="M4 20a8 8 0 0 1 16 0" />
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v8M8 12h8" />
         </svg>
       );
   }
