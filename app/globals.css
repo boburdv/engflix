@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+:root {
+  /* Core surfaces */
+  --background: #0c0e11;
+  --surface: #14171d;
+  --surface-elevated: #1b1f27;
+  --foreground: #ededed;
+  --muted: #9aa3b2;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+
+  /* Brand accent (Lime) */
+  --lime: #ccff00;
+  --lime-ink: #0c0e11;
+  --lime-soft: rgba(204, 255, 0, 0.14);
+  --lime-border: rgba(204, 255, 0, 0.45);
+  --lime-shadow: rgba(204, 255, 0, 0.32);
+
+  /* Legacy aliases */
+  --white: #ffffff;
+  --dark96: #131313c7;
+  --second-dark: #acacac;
+
+  /* Level badge tokens */
+  --level-a-bg: rgba(204, 255, 0, 0.14);
+  --level-a-text: #d9ff4d;
+  --level-a-border: rgba(204, 255, 0, 0.45);
+
+  --level-b-bg: rgba(245, 158, 11, 0.15);
+  --level-b-text: #fcd34d;
+  --level-b-border: rgba(251, 191, 36, 0.42);
+
+  --level-c-bg: rgba(56, 189, 248, 0.15);
+  --level-c-text: #7dd3fc;
+  --level-c-border: rgba(125, 211, 252, 0.42);
+
+  --level-default-bg: rgba(255, 255, 255, 0.08);
+  --level-default-text: rgba(255, 255, 255, 0.82);
+  --level-default-border: rgba(255, 255, 255, 0.18);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  background-color: var(--background);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Player seek ko'rsatkichlari */
+@keyframes seekSlideLeftOnce {
+  0% {
+    transform: translateX(14px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(-14px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(-22px);
+    opacity: 0;
+  }
+}
+
+@keyframes seekSlideRightOnce {
+  0% {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(14px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(22px);
+    opacity: 0;
+  }
+}
+
+.animate-seek-left {
+  animation: seekSlideLeftOnce 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.animate-seek-right {
+  animation: seekSlideRightOnce 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.d200 {
+  animation-delay: 0.2s;
+}
+.d350 {
+  animation-delay: 0.35s;
+}
+.d500 {
+  animation-delay: 0.5s;
+}
+
+.btn {
+  @apply inline-flex items-center gap-3 rounded-full border-2 transition-all duration-200;
+  border-color: var(--lime);
+  color: var(--white);
+}
+
+.btn:hover {
+  background-color: var(--lime);
+  color: var(--lime-ink);
+  box-shadow: 0 4px 15px var(--lime-shadow);
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes seekSlideLeftOnce {
+  0% {
+    transform: translateX(14px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-16px);
+    opacity: 0.7;
+  }
+}
+
+@keyframes seekSlideRightOnce {
+  0% {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(16px);
+    opacity: 0.7;
+  }
+}
+
+@keyframes flyToVocab {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(
+        calc(-50% + var(--fly-x, 0px)),
+        calc(-50% + var(--fly-y, 0px))
+      )
+      scale(0.32);
+    opacity: 0;
+  }
+}
+
+@keyframes vocabPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-seek-left {
+  animation: seekSlideLeftOnce 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.animate-seek-right {
+  animation: seekSlideRightOnce 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.animate-fly-vocab {
+  animation: flyToVocab 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.animate-vocab-pop {
+  animation: vocabPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
